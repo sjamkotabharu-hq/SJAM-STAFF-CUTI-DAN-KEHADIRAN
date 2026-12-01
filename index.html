@@ -1510,109 +1510,246 @@ body {
           </div>
                   </div>
 
+
 <!-- TAB 1: DASHBOARD RINGKASAN -->
-        <section id="view-dashboard" class="tab-view">
-          <div style="margin-bottom: 22px;">
-            <h2 style="font-size: 22px; font-weight: 700; color: var(--slate-900);" id="dash-greeting">Selamat Datang!</h2>
-            <p style="font-size: 13px; color: var(--slate-500);" id="dash-emp-subtext">Emel: --</p>        
+
+<section id="view-dashboard" class="tab-view">
+
+  <!-- DASHBOARD STAFF SEDIA ADA -->
+  <div id="dashboard-staff-panel">
+
+    <div style="margin-bottom: 22px;">
+      <h2 style="font-size: 22px; font-weight: 700; color: var(--slate-900);" id="dash-greeting">
+        Selamat Datang!
+      </h2>
+      <p style="font-size: 13px; color: var(--slate-500);" id="dash-emp-subtext">
+        Emel: --
+      </p>
+    </div>
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Kelayakan Cuti Tahunan</div>
+            <div class="stat-value" id="stat-annual-entitled">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--info-light); color: var(--info);">
+            <i data-lucide="calendar-check" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Tahun Semasa: 2026</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Cuti Telah Digunakan</div>
+            <div class="stat-value" id="stat-annual-used">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--warning-light); color: var(--warning);">
+            <i data-lucide="clock" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Termasuk cuti yang telah diluluskan</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Baki Cuti Semasa</div>
+            <div class="stat-value" id="stat-annual-balance" style="color: var(--success);">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--success-light); color: var(--success);">
+            <i data-lucide="pie-chart" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Hari bekerja boleh dipohon</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Menunggu Kelulusan</div>
+            <div class="stat-value" id="stat-pending-requests" style="color: var(--warning);">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--warning-light); color: var(--warning);">
+            <i data-lucide="hourglass" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Sedang disemak oleh penyelia</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Permohonan Diluluskan</div>
+            <div class="stat-value" id="stat-approved-requests" style="color: var(--success);">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--success-light); color: var(--success);">
+            <i data-lucide="check-circle-2" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Jumlah permohonan selesai</div>
+      </div>
+
+    </div>
+
+    <!-- PERMOHONAN CUTI TERKINI STAFF -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Permohonan Cuti Terkini</h3>
+        <div class="card-actions">
+          <button class="btn btn-secondary btn-sm" onclick="navigateTab('my-leaves')">
+            Lihat Semua Status
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>No. Rujukan</th>
+              <th>Jenis Cuti</th>
+              <th>Tarikh Mula</th>
+              <th>Tarikh Akhir</th>
+              <th>Bil. Hari</th>
+              <th>Status</th>
+              <th>Penyelia / Catatan</th>
+              <th>Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-recent-leaves-body">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px; color: var(--slate-400);">
+                Memuatkan data permohonan...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
+  <!-- TAMAT DASHBOARD STAFF -->
 
-<div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-header">
-                <div>
-                  <div class="stat-title">Kelayakan Cuti Tahunan</div>
-                  <div class="stat-value" id="stat-annual-entitled">0</div>
-                </div>
-                <div class="stat-icon" style="background: var(--info-light); color: var(--info);">
-                  <i data-lucide="calendar-check" style="width: 22px; height: 22px;"></i>
-                </div>
-              </div>
-              <div class="stat-footer">Tahun Semasa: 2026</div>
-            </div>
 
-<div class="stat-card">
-              <div class="stat-header">
-                <div>
-                  <div class="stat-title">Cuti Telah Digunakan</div>
-                  <div class="stat-value" id="stat-annual-used">0</div>
-                </div>
-                <div class="stat-icon" style="background: var(--warning-light); color: var(--warning);">
-                  <i data-lucide="clock" style="width: 22px; height: 22px;"></i>
-                </div>
-              </div>
-              <div class="stat-footer">Termasuk cuti yang telah diluluskan</div>
-            </div>
+  <!-- DASHBOARD KHAS ADMIN -->
+  <div id="dashboard-admin-panel" style="display: none;">
 
-<div class="stat-card">
-              <div class="stat-header">
-                <div>
-                  <div class="stat-title">Baki Cuti Semasa</div>
-                  <div class="stat-value" id="stat-annual-balance" style="color: var(--success);">0</div>
-                </div>
-                <div class="stat-icon" style="background: var(--success-light); color: var(--success);">
-                  <i data-lucide="pie-chart" style="width: 22px; height: 22px;"></i>
-                </div>
-              </div>
-              <div class="stat-footer">Hari bekerja boleh dipohon</div>
-            </div>
+    <div style="margin-bottom: 22px;">
+      <h2 style="font-size: 22px; font-weight: 700; color: var(--slate-900);">
+        Dashboard Pengurusan Krew
+      </h2>
+      <p style="font-size: 13px; color: var(--slate-500);">
+        Ringkasan keseluruhan maklumat cuti krew berdaftar SJAM Hotspot.
+      </p>
+    </div>
 
-<div class="stat-card">
-              <div class="stat-header">
-                <div>
-                  <div class="stat-title">Menunggu Kelulusan</div>
-                  <div class="stat-value" id="stat-pending-requests" style="color: var(--warning);">0</div>
-                </div>
-                <div class="stat-icon" style="background: var(--warning-light); color: var(--warning);">
-                  <i data-lucide="hourglass" style="width: 22px; height: 22px;"></i>
-                </div>
-              </div>
-              <div class="stat-footer">Sedang disemak oleh penyelia</div>
-            </div>
+    <!-- RINGKASAN KESELURUHAN KREW -->
+    <div class="stats-grid">
 
-<div class="stat-card">
-              <div class="stat-header">
-                <div>
-                  <div class="stat-title">Permohonan Diluluskan</div>
-                  <div class="stat-value" id="stat-approved-requests" style="color: var(--success);">0</div>
-                </div>
-                <div class="stat-icon" style="background: var(--success-light); color: var(--success);">
-                  <i data-lucide="check-circle-2" style="width: 22px; height: 22px;"></i>
-                </div>
-              </div>
-              <div class="stat-footer">Jumlah permohonan selesai</div>
-            </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Jumlah Krew Berdaftar</div>
+            <div class="stat-value" id="admin-dash-total-staff">0</div>
           </div>
-
-<!-- Permohonan Cuti Terkini -->
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">Permohonan Cuti Terkini</h3>
-              <div class="card-actions">
-                <button class="btn btn-secondary btn-sm" onclick="navigateTab('my-leaves')">Lihat Semua Status</button>
-              </div>
-            </div>
-            <div class="table-container">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>No. Rujukan</th>
-                    <th>Jenis Cuti</th>
-                    <th>Tarikh Mula</th>
-                    <th>Tarikh Akhir</th>
-                    <th>Bil. Hari</th>
-                    <th>Status</th>
-                    <th>Penyelia / Catatan</th>
-                    <th>Tindakan</th>
-                  </tr>
-                </thead>
-                <tbody id="dashboard-recent-leaves-body">
-                  <tr><td colspan="8" style="text-align: center; padding: 24px; color: var(--slate-400);">Memuatkan data permohonan...</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="stat-icon" style="background: var(--info-light); color: var(--info);">
+            <i data-lucide="users" style="width: 22px; height: 22px;"></i>
           </div>
-        </section>
+        </div>
+        <div class="stat-footer">Jumlah akaun STAFF aktif</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Jumlah Cuti Digunakan</div>
+            <div class="stat-value" id="admin-dash-total-used">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--warning-light); color: var(--warning);">
+            <i data-lucide="calendar-clock" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Keseluruhan cuti tahunan diluluskan</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Jumlah Baki Cuti</div>
+            <div class="stat-value" id="admin-dash-total-balance" style="color: var(--success);">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--success-light); color: var(--success);">
+            <i data-lucide="pie-chart" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Baki cuti keseluruhan krew (hari)</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-title">Menunggu Kelulusan</div>
+            <div class="stat-value" id="admin-dash-pending" style="color: var(--warning);">0</div>
+          </div>
+          <div class="stat-icon" style="background: var(--warning-light); color: var(--warning);">
+            <i data-lucide="hourglass" style="width: 22px; height: 22px;"></i>
+          </div>
+        </div>
+        <div class="stat-footer">Permohonan belum diproses</div>
+      </div>
+
+    </div>
+
+    <!-- JADUAL BAKI CUTI SEMUA KREW -->
+    <div class="card">
+
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Senarai Krew & Baki Cuti Tahunan</h3>
+          <p style="font-size: 12px; color: var(--slate-500); margin-top: 5px;">
+            Pemantauan kelayakan, penggunaan dan baki cuti setiap krew.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="table">
+
+          <thead>
+            <tr>
+              <th>Bil.</th>
+              <th>Nama Krew</th>
+              <th>Emel</th>
+              <th>Kelayakan (Hari)</th>
+              <th>Digunakan (Hari)</th>
+              <th>Baki (Hari)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="admin-dashboard-staff-body">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 24px; color: var(--slate-400);">
+                Memuatkan senarai krew...
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+  <!-- TAMAT DASHBOARD ADMIN -->
+
+</section>
+<!-- TAMAT TAB 1 -->
 
 <!-- TAB 2: MY LEAVES (STATUS PERMOHONAN) -->
         <section id="view-my-leaves" class="tab-view" style="display: none;">
@@ -3180,6 +3317,321 @@ const activeRecord = ownRecords.docs.find(item => {
       const uid = firebase.auth.currentUser?.uid;
 
       if (!uid || uid !== currentUser.id) return;
+
+// ================================================
+// DASHBOARD ADMIN - PAPARAN SEMUA KREW
+// ================================================
+
+if (currentUser.role === 'ADMIN') {
+
+  // ASINGKAN PAPARAN ADMIN DAN STAFF
+  document.getElementById('dashboard-staff-panel').style.display = 'none';
+  document.getElementById('dashboard-admin-panel').style.display = 'block';
+
+  const adminTbody = document.getElementById(
+    'admin-dashboard-staff-body'
+  );
+
+  adminTbody.innerHTML = `
+    <tr>
+      <td colspan="7" style="text-align:center;padding:24px;">
+        Memuatkan data semua krew daripada Firebase...
+      </td>
+    </tr>
+  `;
+
+  try {
+
+    const {
+      collection,
+      getDocs,
+      doc,
+      getDoc
+    } = await import(
+      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+    );
+
+    // TAHUN SEMASA MALAYSIA
+    const year = new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      timeZone: 'Asia/Kuala_Lumpur'
+    }).format(new Date());
+
+    const yearStart = Date.UTC(Number(year), 0, 1);
+    const yearEnd = Date.UTC(Number(year) + 1, 0, 1);
+
+    // AMBIL SEMUA PROFIL DAN PERMOHONAN CUTI
+    const [profilesSnap, leavesSnap] = await Promise.all([
+
+      getDocs(
+        collection(firebase.db, 'profiles')
+      ),
+
+      getDocs(
+        collection(firebase.db, 'leave_requests')
+      )
+
+    ]);
+
+    // PILIH SEMUA AKAUN STAFF
+    const staffList = profilesSnap.docs
+      .map(d => ({
+        id: d.id,
+        ...d.data()
+      }))
+      .filter(u => u.role === 'STAFF')
+      .sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '')
+      );
+
+    // AMBIL SEMUA PERMOHONAN CUTI
+    const allLeaves = leavesSnap.docs.map(d => d.data());
+
+    // KIRA JUMLAH PERMOHONAN MENUNGGU
+    const pendingCount = allLeaves.filter(
+      r => r.status === 'PENDING'
+    ).length;
+
+    // PAPAR JUMLAH KREW DAN PERMOHONAN
+    document.getElementById(
+      'admin-dash-total-staff'
+    ).textContent = staffList.length;
+
+    document.getElementById(
+      'admin-dash-pending'
+    ).textContent = pendingCount;
+
+    // FUNGSI KIRA HARI BEKERJA
+    function countAnnualWorkingDays(startDate, endDate) {
+
+      if (!startDate || !endDate) return 0;
+
+      const start = Date.parse(startDate + 'T00:00:00Z');
+      const end = Date.parse(endDate + 'T00:00:00Z');
+
+      if (!Number.isFinite(start) ||
+          !Number.isFinite(end) ||
+          end < start) return 0;
+
+      const first = Math.max(start, yearStart);
+      const last = Math.min(end, yearEnd - 86400000);
+
+      let days = 0;
+
+      for (let t = first; t <= last; t += 86400000) {
+        const day = new Date(t).getUTCDay();
+
+        if (day !== 0 && day !== 6) {
+          days++;
+        }
+      }
+
+      return days;
+    }
+
+    // KIRA KELAYAKAN DAN CUTI SETIAP KREW
+    const staffResults = await Promise.all(
+
+      staffList.map(async staff => {
+
+        // AMBIL KELAYAKAN CUTI SETIAP KREW
+        let entitled = null;
+
+        try {
+
+          const entitlementSnap = await getDoc(
+            doc(
+              firebase.db,
+              'leave_entitlements',
+              staff.id,
+              'years',
+              year
+            )
+          );
+
+          if (entitlementSnap.exists()) {
+
+            const value =
+              entitlementSnap.data().entitled_days;
+
+            if (
+              Number.isInteger(value) &&
+              value >= 0
+            ) {
+              entitled = value;
+            }
+          }
+
+        } catch (error) {
+
+          console.error(
+            'Gagal membaca kelayakan:',
+            staff.name,
+            error
+          );
+
+        }
+
+        // CARI CUTI TAHUNAN YANG TELAH DILULUSKAN
+        const used = allLeaves
+          .filter(r =>
+            r.user_id === staff.id &&
+            r.status === 'APPROVED' &&
+            r.leave_type === 'ANNUAL'
+          )
+          .reduce((sum, r) => {
+
+            return sum + countAnnualWorkingDays(
+              r.start_date,
+              r.end_date
+            );
+
+          }, 0);
+
+        const balance = entitled === null
+          ? null
+          : entitled - used;
+
+        return {
+          ...staff,
+          entitled,
+          used,
+          balance
+        };
+
+      })
+
+    );
+
+    // KIRA JUMLAH KESELURUHAN
+    const totalUsed = staffResults.reduce(
+      (sum, s) => sum + s.used,
+      0
+    );
+
+    const totalBalance = staffResults.reduce(
+      (sum, s) =>
+        sum + (s.balance === null ? 0 : s.balance),
+      0
+    );
+
+    document.getElementById(
+      'admin-dash-total-used'
+    ).textContent = totalUsed;
+
+    document.getElementById(
+      'admin-dash-total-balance'
+    ).textContent = totalBalance;
+
+    // PAPARKAN SENARAI SEMUA KREW
+    adminTbody.replaceChildren();
+
+    if (staffResults.length === 0) {
+
+      adminTbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center;padding:24px;">
+            Tiada akaun STAFF berdaftar ditemui.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    staffResults.forEach((staff, index) => {
+
+      const tr = document.createElement('tr');
+
+      function addCell(value) {
+
+        const td = document.createElement('td');
+
+        td.textContent = String(value ?? '-');
+
+        tr.appendChild(td);
+
+        return td;
+      }
+
+      addCell(index + 1);
+      addCell(staff.name || '-');
+      addCell(staff.email || '-');
+
+      addCell(
+        staff.entitled === null
+          ? 'Belum ditetapkan'
+          : staff.entitled
+      );
+
+      addCell(staff.used);
+
+      const balanceTd = addCell(
+        staff.balance === null
+          ? '—'
+          : staff.balance
+      );
+
+      if (staff.balance !== null) {
+        balanceTd.style.fontWeight = '700';
+        balanceTd.style.color =
+          staff.balance < 0
+            ? 'var(--danger)'
+            : 'var(--success)';
+      }
+
+      // STATUS AKAUN KREW
+      const statusTd = document.createElement('td');
+
+      const badge = document.createElement('span');
+
+      badge.className = 'badge ' +
+        (staff.is_active === true
+          ? 'badge-approved'
+          : 'badge-rejected');
+
+      badge.textContent =
+        staff.is_active === true
+          ? 'Aktif'
+          : 'Tidak Aktif';
+
+      statusTd.appendChild(badge);
+
+      tr.appendChild(statusTd);
+
+      adminTbody.appendChild(tr);
+
+    });
+
+  } catch (err) {
+
+    console.error(
+      'Ralat Dashboard Admin Firebase:',
+      err
+    );
+
+    adminTbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;padding:24px;">
+          Gagal memuatkan data semua krew.
+        </td>
+      </tr>
+    `;
+
+    showToast(
+      'Gagal membaca data Dashboard Admin: ' + err.message,
+      'danger'
+    );
+
+  }
+
+  return;
+}
+
+// ================================================
+// TAMAT DASHBOARD ADMIN
+// ================================================
+
 
       const tbody = document.getElementById('dashboard-recent-leaves-body');
 
@@ -5861,3 +6313,5 @@ async function linkGoogleCurrentUser() {
 
 </body>
 </html>
+
+
