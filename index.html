@@ -1109,6 +1109,39 @@ body {
   flex-shrink: 0;
 }
 
+
+/* PEMBETULAN MODAL VIEW / EDIT PERMOHONAN CUTI */
+
+#modal-leave-record .modal-dialog {
+  max-height: calc(100dvh - 32px);
+  height: auto;
+}
+
+#modal-leave-record #leave-record-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#modal-leave-record .modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#modal-leave-record .modal-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background: var(--slate-50);
+}
+
+/* TAMAT PEMBETULAN MODAL VIEW / EDIT */
+
 /* SIDEBAR BOLEH DITUTUP PADA SKRIN BESAR */
 @media (min-width: 901px) {
 
@@ -2045,10 +2078,11 @@ body {
                     <th>Hari</th>
                     <th>Status</th>
                     <th>Pelulus</th>
+<th>Tindakan</th>
                   </tr>
                 </thead>
                 <tbody id="admin-leaves-body">
-                  <tr><td colspan="8" style="text-align: center; padding: 24px;">Memuatkan data permohonan...</td></tr>
+                  <tr><td colspan="9" style="text-align: center; padding: 24px;">Memuatkan data permohonan...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2232,6 +2266,147 @@ body {
     </div>
   </div>
 
+
+<!-- MODAL: VIEW / EDIT REKOD PERMOHONAN CUTI -->
+
+<div class="modal-backdrop" id="modal-leave-record">
+
+  <div class="modal-dialog" style="max-width:600px;">
+
+    <div class="modal-header">
+      <h3 class="modal-title" id="leave-record-modal-title">
+        Maklumat Permohonan Cuti
+      </h3>
+
+      <button
+        type="button"
+        class="icon-btn"
+        onclick="closeModal('modal-leave-record')"
+        style="width:32px;height:32px;"
+      >
+        <i data-lucide="x" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+
+    <form id="leave-record-form">
+
+      <div class="modal-body">
+
+        <input type="hidden" id="record-request-id">
+
+        <div class="form-group">
+          <label>Nama Pekerja</label>
+          <input
+            type="text"
+            id="record-staff-name"
+            class="form-control"
+            readonly
+            style="background:var(--slate-100);"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Jenis Cuti</label>
+          <select id="record-leave-type" class="form-control" required>
+            <option value="ANNUAL">Cuti Tahunan</option>
+            <option value="MEDICAL">Cuti Sakit</option>
+            <option value="EMERGENCY">Cuti Kecemasan</option>
+            <option value="UNPAID">Cuti Tanpa Gaji</option>
+            <option value="MATERNITY">Cuti Bersalin</option>
+            <option value="PATERNITY">Cuti Paterniti</option>
+            <option value="OTHER">Lain-lain Cuti Khas</option>
+          </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+          <div class="form-group">
+            <label>Tarikh Mula</label>
+            <input
+              type="date"
+              id="record-start-date"
+              class="form-control"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Tarikh Akhir</label>
+            <input
+              type="date"
+              id="record-end-date"
+              class="form-control"
+              required
+            >
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label>Bilangan Hari Bekerja</label>
+          <input
+            type="number"
+            id="record-total-days"
+            class="form-control"
+            readonly
+            style="background:var(--slate-100);"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Sebab Permohonan</label>
+          <textarea
+            id="record-reason"
+            class="form-control"
+            rows="4"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Status Permohonan</label>
+          <input
+            type="text"
+            id="record-status"
+            class="form-control"
+            readonly
+            style="background:var(--slate-100);"
+          >
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          onclick="closeModal('modal-leave-record')"
+        >
+          Tutup
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-success"
+          id="btn-save-leave-record"
+          style="display:none;"
+        >
+          <i data-lucide="save" style="width:16px;height:16px;"></i>
+          Simpan Perubahan
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- TAMAT MODAL VIEW / EDIT REKOD CUTI -->
+
+
 <!-- 6. MODAL: RESET PASSWORD REQUEST -->
   <div class="modal-backdrop" id="modal-reset-password">
     <div class="modal-dialog" style="max-width: 440px;">
@@ -2272,6 +2447,8 @@ body {
 let currentUser = null;
 let currentTab = 'dashboard';
 let sessionTimeoutTimer = null;
+let staffLeaveRealtimeUnsubscribe = null;
+
 const SESSION_INACTIVITY_LIMIT = 30 * 60 * 1000;
  // 30 minit
 
@@ -2853,8 +3030,14 @@ async function logout() {
     // TAMATKAN SESI FIREBASE
     await signOut(firebase.auth);
 
-    // KOSONGKAN MAKLUMAT PENGGUNA
-    currentUser = null;
+    // HENTIKAN FIREBASE REAL-TIME
+if (staffLeaveRealtimeUnsubscribe) {
+  staffLeaveRealtimeUnsubscribe();
+  staffLeaveRealtimeUnsubscribe = null;
+}
+
+// KOSONGKAN MAKLUMAT PENGGUNA
+currentUser = null;
 
     if (sessionTimeoutTimer) {
       clearTimeout(sessionTimeoutTimer);
@@ -2894,6 +3077,122 @@ async function logout() {
     );
   }
 }
+
+
+// ==================================================
+// FIREBASE REAL-TIME - STATUS PERMOHONAN CUTI STAFF
+// ==================================================
+
+async function startStaffLeaveRealtimeListener() {
+
+  const firebase = window.hrmsFirebase;
+  const uid = firebase?.auth?.currentUser?.uid;
+
+  // HENTIKAN LISTENER LAMA JIKA ADA
+  if (staffLeaveRealtimeUnsubscribe) {
+    staffLeaveRealtimeUnsubscribe();
+    staffLeaveRealtimeUnsubscribe = null;
+  }
+
+  // SEMAK SESI PENGGUNA
+  if (!firebase?.db || !uid || !currentUser ||
+      uid !== currentUser.id) {
+    return;
+  }
+
+  // REAL-TIME UNTUK STAFF DAN SUPERVISOR
+  if (!['STAFF', 'SUPERVISOR'].includes(currentUser.role)) {
+    return;
+  }
+
+  try {
+
+    const {
+      collection,
+      query,
+      where,
+      onSnapshot
+    } = await import(
+      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+    );
+
+    // DENGAR PERUBAHAN PERMOHONAN MILIK SENDIRI
+    const q = query(
+      collection(firebase.db, 'leave_requests'),
+      where('user_id', '==', uid)
+    );
+
+    staffLeaveRealtimeUnsubscribe = onSnapshot(
+
+      q,
+
+      (snapshot) => {
+
+        // PASTIKAN PENGGUNA MASIH SAMA
+        if (!currentUser || currentUser.id !== uid) {
+          return;
+        }
+
+        console.log(
+          'Firebase Real-Time: Perubahan permohonan dikesan.',
+          snapshot.docChanges().length
+        );
+
+        // KEMAS KINI DASHBOARD SECARA AUTOMATIK
+        if (currentTab === 'dashboard') {
+          loadDashboardData();
+        }
+
+        // KEMAS KINI SEJARAH PERMOHONAN
+        if (currentTab === 'my-leaves') {
+          loadMyLeavesData();
+        }
+
+        // KEMAS KINI BAKI CUTI
+        if (currentTab === 'leave-balance') {
+          loadLeaveBalanceDetail();
+        }
+
+      },
+
+      (error) => {
+
+        console.error(
+          'Ralat Firebase Real-Time:',
+          error
+        );
+
+        showToast(
+          'Sambungan kemas kini real-time terganggu.',
+          'warning'
+        );
+
+      }
+
+    );
+
+    console.log('Firebase Real-Time STAFF berjaya diaktifkan.');
+
+  } catch (error) {
+
+    console.error(
+      'Gagal mengaktifkan Firebase Real-Time:',
+      error
+    );
+
+    showToast(
+      'Gagal mengaktifkan kemas kini automatik.',
+      'danger'
+    );
+
+  }
+
+}
+
+// ==================================================
+// TAMAT FIREBASE REAL-TIME STAFF
+// ==================================================
+
     // Setup Antara Muka Pengguna Berdasarkan Peranan
     function setupUserInterface() {
       if (!currentUser) return;
@@ -2948,17 +3247,20 @@ const entitlementCard = document.getElementById(
   'supervisor-entitlement-card'
 );
 
+// ADMIN DAN SUPERVISOR BOLEH MENGURUS KELAYAKAN CUTI
 if (entitlementCard) {
   entitlementCard.style.display =
-    currentUser.role === 'SUPERVISOR'
+    ['ADMIN', 'SUPERVISOR'].includes(currentUser.role)
       ? 'block'
       : 'none';
 }
 
-
       navigateTab('dashboard');
-      refreshNotifications();
-    }
+refreshNotifications();
+
+// AKTIFKAN FIREBASE REAL-TIME
+startStaffLeaveRealtimeListener();  
+  }
 
     function toggleSidebar() {
       document.getElementById('sidebar').classList.toggle('open');
@@ -3354,6 +3656,33 @@ const activeRecord = ownRecords.docs.find(item => {
       const uid = firebase.auth.currentUser?.uid;
 
       if (!uid || uid !== currentUser.id) return;
+
+
+// ================================================
+// RESET PAPARAN DASHBOARD MENGIKUT ROLE
+// ================================================
+
+const staffPanel = document.getElementById(
+  'dashboard-staff-panel'
+);
+
+const adminPanel = document.getElementById(
+  'dashboard-admin-panel'
+);
+
+// Tetapkan paparan asal terlebih dahulu
+if (staffPanel) {
+  staffPanel.style.display = 'block';
+}
+
+if (adminPanel) {
+  adminPanel.style.display = 'none';
+}
+
+// ================================================
+// TAMAT RESET PAPARAN
+// ================================================
+
 
 // ================================================
 // DASHBOARD ADMIN - PAPARAN SEMUA KREW
@@ -3839,6 +4168,478 @@ document.getElementById('stat-annual-balance').textContent =
       }
     }
 
+
+// ==================================================
+// VIEW / EDIT REKOD PERMOHONAN CUTI
+// ==================================================
+
+// KIRA HARI BEKERJA UNTUK REKOD CUTI
+function calculateRecordLeaveDays() {
+
+  const startVal = document.getElementById(
+    'record-start-date'
+  ).value;
+
+  const endVal = document.getElementById(
+    'record-end-date'
+  ).value;
+
+  const totalInput = document.getElementById(
+    'record-total-days'
+  );
+
+  if (!startVal || !endVal || endVal < startVal) {
+    totalInput.value = 0;
+    return 0;
+  }
+
+  const start = new Date(startVal + 'T00:00:00');
+  const end = new Date(endVal + 'T00:00:00');
+
+  let days = 0;
+
+  const current = new Date(start);
+
+  while (current <= end) {
+
+    const day = current.getDay();
+
+    if (day !== 0 && day !== 6) {
+      days++;
+    }
+
+    current.setDate(current.getDate() + 1);
+  }
+
+  totalInput.value = days;
+
+  return days;
+}
+
+
+// KEMAS KINI PENGIRAAN APABILA TARIKH BERUBAH
+document.getElementById('record-start-date')
+  .addEventListener('change', calculateRecordLeaveDays);
+
+document.getElementById('record-end-date')
+  .addEventListener('change', calculateRecordLeaveDays);
+
+
+// BUKA REKOD UNTUK VIEW ATAU EDIT
+async function openLeaveRecord(requestId, mode = 'VIEW') {
+
+  const firebase = window.hrmsFirebase;
+  const uid = firebase?.auth?.currentUser?.uid;
+
+  if (!firebase?.db || !uid || !currentUser ||
+      uid !== currentUser.id) {
+
+    showToast('Sila log masuk semula.', 'danger');
+    return;
+  }
+
+  if (!['VIEW', 'EDIT'].includes(mode)) return;
+
+  try {
+
+    const {
+      doc,
+      getDoc
+    } = await import(
+      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+    );
+
+    const requestRef = doc(
+      firebase.db,
+      'leave_requests',
+      requestId
+    );
+
+    const snapshot = await getDoc(requestRef);
+
+    if (!snapshot.exists()) {
+      showToast('Rekod permohonan tidak ditemui.', 'warning');
+      return;
+    }
+
+    const request = snapshot.data();
+
+    // ADMIN BOLEH LIHAT SEMUA REKOD
+    // STAFF HANYA REKOD SENDIRI
+    const isAdmin = currentUser.role === 'ADMIN';
+
+    if (!isAdmin && request.user_id !== uid) {
+      showToast('Anda tidak dibenarkan melihat rekod ini.', 'danger');
+      return;
+    }
+
+    // HANYA PENDING BOLEH DIEDIT
+    const canEdit =
+      mode === 'EDIT' &&
+      request.status === 'PENDING' &&
+      (
+        isAdmin ||
+        request.user_id === uid
+      );
+
+    // ISI MAKLUMAT BORANG
+    document.getElementById('record-request-id').value =
+      requestId;
+
+    document.getElementById('record-staff-name').value =
+      request.staff_name || '-';
+
+    document.getElementById('record-leave-type').value =
+      request.leave_type || 'ANNUAL';
+
+    document.getElementById('record-start-date').value =
+      request.start_date || '';
+
+    document.getElementById('record-end-date').value =
+      request.end_date || '';
+
+    document.getElementById('record-total-days').value =
+      request.total_days || 0;
+
+    document.getElementById('record-reason').value =
+      request.reason || '';
+
+    document.getElementById('record-status').value =
+      request.status || 'PENDING';
+
+    // KAWAL MODE VIEW / EDIT
+    const fields = [
+      'record-leave-type',
+      'record-start-date',
+      'record-end-date',
+      'record-reason'
+    ];
+
+    fields.forEach(id => {
+      document.getElementById(id).disabled = !canEdit;
+    });
+
+    // PAPAR BUTANG SIMPAN JIKA BOLEH EDIT
+    const saveBtn = document.getElementById(
+      'btn-save-leave-record'
+    );
+
+    saveBtn.style.display = canEdit
+      ? 'inline-flex'
+      : 'none';
+
+    document.getElementById(
+      'leave-record-modal-title'
+    ).textContent = canEdit
+      ? 'Edit Permohonan Cuti'
+      : 'Maklumat Permohonan Cuti';
+
+    document.getElementById(
+      'modal-leave-record'
+    ).classList.add('show');
+
+    lucide.createIcons();
+
+  } catch (err) {
+
+    console.error('Ralat View / Edit Cuti:', err);
+
+    showToast(
+      'Gagal membuka rekod: ' + err.message,
+      'danger'
+    );
+
+  }
+}
+
+
+// ==================================================
+// SIMPAN PERUBAHAN PERMOHONAN CUTI KE FIREBASE
+// ==================================================
+
+document.getElementById('leave-record-form')
+  .addEventListener('submit', async (e) => {
+
+    e.preventDefault();
+
+    const firebase = window.hrmsFirebase;
+    const uid = firebase?.auth?.currentUser?.uid;
+
+    if (!firebase?.db || !uid || !currentUser ||
+        uid !== currentUser.id) {
+
+      showToast('Sila log masuk semula.', 'danger');
+      return;
+    }
+
+    const requestId = document.getElementById(
+      'record-request-id'
+    ).value;
+
+    const leaveType = document.getElementById(
+      'record-leave-type'
+    ).value;
+
+    const startDate = document.getElementById(
+      'record-start-date'
+    ).value;
+
+    const endDate = document.getElementById(
+      'record-end-date'
+    ).value;
+
+    const totalDays = calculateRecordLeaveDays();
+
+    const reason = document.getElementById(
+      'record-reason'
+    ).value.trim();
+
+    const saveBtn = document.getElementById(
+      'btn-save-leave-record'
+    );
+
+    if (!requestId) {
+      showToast('ID permohonan tidak sah.', 'danger');
+      return;
+    }
+
+    if (!startDate || !endDate || endDate < startDate) {
+      showToast('Sila semak tarikh permohonan.', 'warning');
+      return;
+    }
+
+    if (!Number.isInteger(totalDays) ||
+        totalDays < 1 || totalDays > 366) {
+
+      showToast('Bilangan hari cuti tidak sah.', 'warning');
+      return;
+    }
+
+    if (!reason || reason.length > 1000) {
+      showToast('Sebab permohonan wajib diisi.', 'warning');
+      return;
+    }
+
+    if (![
+      'ANNUAL',
+      'MEDICAL',
+      'EMERGENCY',
+      'UNPAID',
+      'MATERNITY',
+      'PATERNITY',
+      'OTHER'
+    ].includes(leaveType)) {
+
+      showToast('Jenis cuti tidak sah.', 'warning');
+      return;
+    }
+
+    saveBtn.disabled = true;
+
+    try {
+
+      const {
+        doc,
+        getDoc,
+        updateDoc
+      } = await import(
+        'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+      );
+
+      const requestRef = doc(
+        firebase.db,
+        'leave_requests',
+        requestId
+      );
+
+      // SEMAK SEMULA REKOD SEBELUM SIMPAN
+      const snapshot = await getDoc(requestRef);
+
+      if (!snapshot.exists()) {
+        throw new Error('Rekod permohonan tidak ditemui.');
+      }
+
+      const existing = snapshot.data();
+
+      // ADMIN BOLEH EDIT SEMUA KREW
+      // STAFF HANYA BOLEH EDIT REKOD SENDIRI
+      const isAdmin = currentUser.role === 'ADMIN';
+
+      if (!isAdmin && existing.user_id !== uid) {
+        throw new Error('Anda tidak dibenarkan mengubah rekod ini.');
+      }
+
+      // HANYA PENDING BOLEH DIEDIT
+      if (existing.status !== 'PENDING') {
+        throw new Error('Permohonan bukan lagi dalam status menunggu.');
+      }
+
+      // SIMPAN HANYA MEDAN YANG DIBENARKAN
+      await updateDoc(requestRef, {
+        leave_type: leaveType,
+        start_date: startDate,
+        end_date: endDate,
+        total_days: totalDays,
+        reason: reason
+      });
+
+      closeModal('modal-leave-record');
+
+      showToast(
+        'Perubahan permohonan berjaya disimpan ke Firebase!',
+        'success'
+      );
+
+      // MUAT SEMULA JADUAL BERDASARKAN ROLE
+      if (currentTab === 'my-leaves') {
+        await loadMyLeavesData();
+      }
+
+      if (currentTab === 'admin-leaves') {
+        await loadAdminLeavesData();
+      }
+
+      if (currentTab === 'dashboard') {
+        await loadDashboardData();
+      }
+
+    } catch (err) {
+
+      console.error('Ralat Simpan Permohonan:', err);
+
+      showToast(
+        err.code === 'permission-denied'
+          ? 'Firebase Rules tidak membenarkan perubahan ini.'
+          : 'Gagal menyimpan perubahan: ' + err.message,
+        'danger'
+      );
+
+    } finally {
+
+      saveBtn.disabled = false;
+
+    }
+
+  });
+
+// ==================================================
+// TAMAT SIMPAN PERMOHONAN CUTI
+// ==================================================
+
+// ==================================================
+// SHARE REKOD PERMOHONAN CUTI KE WHATSAPP
+// ==================================================
+
+async function shareLeaveWhatsApp(requestId) {
+
+  const firebase = window.hrmsFirebase;
+  const uid = firebase?.auth?.currentUser?.uid;
+
+  if (!firebase?.db || !uid || !currentUser ||
+      uid !== currentUser.id) {
+
+    showToast('Sila log masuk semula.', 'danger');
+    return;
+  }
+
+  try {
+
+    const { doc, getDoc } = await import(
+      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+    );
+
+    const requestRef = doc(
+      firebase.db,
+      'leave_requests',
+      requestId
+    );
+
+    const snapshot = await getDoc(requestRef);
+
+    if (!snapshot.exists()) {
+      showToast('Rekod permohonan tidak ditemui.', 'warning');
+      return;
+    }
+
+    const req = snapshot.data();
+
+    // STAFF HANYA BOLEH KONGSI REKOD SENDIRI
+    // ADMIN BOLEH KONGSI SEMUA REKOD
+    if (
+      currentUser.role !== 'ADMIN' &&
+      req.user_id !== uid
+    ) {
+      showToast('Anda tidak dibenarkan mengakses rekod ini.', 'danger');
+      return;
+    }
+
+    // TERJEMAH STATUS
+    const statusMap = {
+      PENDING: 'MENUNGGU KELULUSAN',
+      APPROVED: 'DILULUSKAN',
+      REJECTED: 'DITOLAK',
+      CANCELLED: 'DIBATALKAN'
+    };
+
+    const statusText =
+      statusMap[req.status] || req.status;
+
+    // BINA MESEJ WHATSAPP
+    const message = [
+      '*STAFF HRMS - MAKLUMAT PERMOHONAN CUTI*',
+      '',
+      'Assalamualaikum dan salam sejahtera.',
+      '',
+      '*Maklumat Permohonan:*',
+      '',
+      'No. Rujukan: ' + requestId,
+      'Nama Pekerja: ' + (req.staff_name || '-'),
+      'Jenis Cuti: ' + formatLeaveType(req.leave_type),
+      'Tarikh Mula: ' + formatDate(req.start_date),
+      'Tarikh Akhir: ' + formatDate(req.end_date),
+      'Bilangan Hari: ' + (req.total_days || 0) + ' hari',
+      'Sebab: ' + (req.reason || '-'),
+      'Status: ' + statusText,
+      '',
+      'Terima kasih.',
+      '',
+      'STAFF HRMS - Sistem Pengurusan Cuti SJAM'
+    ].join('\n');
+
+    // BUKA WHATSAPP
+    const whatsappURL =
+      'https://wa.me/?text=' +
+      encodeURIComponent(message);
+
+    window.open(
+      whatsappURL,
+      '_blank',
+      'noopener,noreferrer'
+    );
+
+  } catch (err) {
+
+    console.error('Ralat WhatsApp:', err);
+
+    showToast(
+      'Gagal menyediakan perkongsian: ' + err.message,
+      'danger'
+    );
+
+  }
+
+}
+
+// ==================================================
+// TAMAT SHARE WHATSAPP
+// ==================================================
+
+
+// ==================================================
+// TAMAT VIEW / EDIT REKOD CUTI
+// ==================================================
+
+
     
     // MUAT STATUS PERMOHONAN CUTI - FIREBASE FIRESTORE
     async function loadMyLeavesData() {
@@ -3937,12 +4738,62 @@ document.getElementById('stat-annual-balance').textContent =
               : '')
           );
 
-          // Fungsi batal akan disambungkan kemudian
-          addCell(status === 'PENDING'
-            ? 'Menunggu keputusan'
-            : 'Selesai');
+          
+// TINDAKAN VIEW DAN EDIT STAFF
+const actionTd = document.createElement('td');
 
-          tbody.appendChild(tr);
+const actionDiv = document.createElement('div');
+
+actionDiv.style.display = 'flex';
+actionDiv.style.gap = '6px';
+actionDiv.style.flexWrap = 'wrap';
+
+// BUTANG VIEW
+const viewBtn = document.createElement('button');
+
+viewBtn.className = 'btn btn-secondary btn-sm';
+viewBtn.innerHTML = 'VIEW';
+
+viewBtn.onclick = () => {
+  openLeaveRecord(req.id, 'VIEW');
+};
+
+actionDiv.appendChild(viewBtn);
+
+
+// BUTANG SHARE WHATSAPP
+const whatsappBtn = document.createElement('button');
+
+whatsappBtn.className = 'btn btn-success btn-sm';
+whatsappBtn.innerHTML = 'WHATSAPP';
+
+whatsappBtn.onclick = () => {
+  shareLeaveWhatsApp(req.id);
+};
+
+actionDiv.appendChild(whatsappBtn);
+
+
+// BUTANG EDIT - PENDING SAHAJA
+if (status === 'PENDING') {
+
+  const editBtn = document.createElement('button');
+
+  editBtn.className = 'btn btn-primary btn-sm';
+  editBtn.innerHTML = 'EDIT';
+
+  editBtn.onclick = () => {
+    openLeaveRecord(req.id, 'EDIT');
+  };
+
+  actionDiv.appendChild(editBtn);
+
+}
+
+actionTd.appendChild(actionDiv);
+tr.appendChild(actionTd);
+
+tbody.appendChild(tr);
         });
 
         lucide.createIcons();
@@ -4683,7 +5534,7 @@ async function loadSupervisorStaffList() {
   // HANYA SUPERVISOR
   if (!firebase?.db || !uid || !currentUser ||
       uid !== currentUser.id ||
-      currentUser.role !== 'SUPERVISOR') {
+      !['ADMIN', 'SUPERVISOR'].includes(currentUser.role)) {
 
     showToast('Akses penyelia tidak dibenarkan.', 'danger');
     return;
@@ -4787,7 +5638,7 @@ async function saveSupervisorEntitlement() {
   // SEMAK SESI DAN PERANAN PENYELIA
   if (!firebase?.db || !uid || !currentUser ||
       uid !== currentUser.id ||
-      currentUser.role !== 'SUPERVISOR') {
+      !['ADMIN', 'SUPERVISOR'].includes(currentUser.role)) {
 
     showToast('Akses SUPERVISOR diperlukan.', 'danger');
     return;
@@ -5509,9 +6360,64 @@ async function loadAdminLeavesData() {
       statusTd.innerHTML = getStatusBadge(req.status);
       tr.appendChild(statusTd);
 
-      addCell(req.decision_by || '-');
+      
+addCell(req.decision_by || '-');
 
-      tbody.appendChild(tr);
+// TINDAKAN VIEW DAN EDIT ADMIN
+const actionTd = document.createElement('td');
+
+const actionDiv = document.createElement('div');
+
+actionDiv.style.display = 'flex';
+actionDiv.style.gap = '6px';
+actionDiv.style.flexWrap = 'wrap';
+
+// BUTANG VIEW
+const viewBtn = document.createElement('button');
+
+viewBtn.className = 'btn btn-secondary btn-sm';
+viewBtn.textContent = 'VIEW';
+
+viewBtn.onclick = () => {
+  openLeaveRecord(req.id, 'VIEW');
+};
+
+actionDiv.appendChild(viewBtn);
+
+
+// BUTANG SHARE WHATSAPP
+const whatsappBtn = document.createElement('button');
+
+whatsappBtn.className = 'btn btn-success btn-sm';
+whatsappBtn.innerHTML = 'WHATSAPP';
+
+whatsappBtn.onclick = () => {
+  shareLeaveWhatsApp(req.id);
+};
+
+actionDiv.appendChild(whatsappBtn);
+
+
+// BUTANG EDIT - PENDING SAHAJA
+if (req.status === 'PENDING') {
+
+  const editBtn = document.createElement('button');
+
+  editBtn.className = 'btn btn-primary btn-sm';
+  editBtn.textContent = 'EDIT';
+
+  editBtn.onclick = () => {
+    openLeaveRecord(req.id, 'EDIT');
+  };
+
+  actionDiv.appendChild(editBtn);
+
+}
+
+actionTd.appendChild(actionDiv);
+tr.appendChild(actionTd);
+
+tbody.appendChild(tr);
     });
 
     lucide.createIcons();
