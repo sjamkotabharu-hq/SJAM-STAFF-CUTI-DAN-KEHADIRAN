@@ -1569,21 +1569,20 @@ body {
     id="menu-duty-schedule"
     hidden>
 
-  <a class="menu-link"
+<a class="menu-link"
      onclick="navigateTab('duty-schedule')">
 
-    <i data-lucide="calendar-days"
+<i data-lucide="calendar-days"
        style="width:18px;height:18px;">
     </i>
 
-    <span>Jadual Bertugas</span>
+<span>Jadual Bertugas</span>
 
-  </a>
+</a>
 
 </li>
 
 <!-- TAMAT MENU JADUAL BERTUGAS -->
-
 
 <!-- Supervisor Only Navigation -->
         <div class="menu-header supervisor-only" style="display: none;">Penyeliaan Pasukan</div>
@@ -1890,6 +1889,54 @@ Status: Menunggu rekod Firebase...
 
 <!-- TAMAT PAPARAN JARAK LIVE GPS -->
 
+<!-- STATUS STAFF SEDANG RESPON KES -->
+
+<div
+  id="geo-case-status"
+  style="
+    display:none;
+    margin-top:12px;
+    padding:12px;
+    border-radius:10px;
+    background:#fffbeb;
+    border:1px solid #fcd34d;
+    color:#92400e;
+    font-size:13px;
+    line-height:1.6;
+  "
+>
+
+<strong>
+    🚑 SEDANG RESPON KES
+  </strong>
+
+<p>
+    Anda masih bertugas.
+    Tempoh kehadiran terus dikira.
+  </p>
+
+</div>
+
+<!-- BUTANG TAMAT TUGAS SEMASA RESPON KES -->
+
+<button
+  type="button"
+  id="geo-case-clock-out"
+  class="btn btn-danger btn-block"
+  style="display:none;margin-top:12px;"
+  onclick="finishGeoCaseDuty(true)"
+>
+
+<i data-lucide="log-out"
+     style="width:18px;height:18px;">
+  </i>
+
+TAMAT TUGAS / CLOCK OUT
+
+</button>
+
+<!-- KEKALKAN BUTANG GPS ASAL -->
+
 <button type="button"
           id="geo-attendance-button"
           class="btn btn-primary btn-sm"
@@ -1905,6 +1952,111 @@ Status: Menunggu rekod Firebase...
 
 </div>
 <!-- TAMAT SISTEM KEHADIRAN AUTOMATIK GPS -->
+
+<!-- ==================================================
+     MODAL PENGESAHAN RESPON KES
+     ================================================== -->
+
+<div
+  class="modal-backdrop"
+  id="modal-geo-case"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="geo-case-title"
+>
+
+<div class="modal-dialog"
+       style="max-width:440px;">
+
+<div class="modal-body"
+         style="text-align:center;">
+
+<div style="font-size:52px;margin-bottom:15px;">
+        🚑
+      </div>
+
+<h3
+        id="geo-case-title"
+        style="
+          font-size:20px;
+          font-weight:700;
+          color:#0f172a;
+          margin-bottom:12px;
+        "
+      >
+        ADAKAH ANDA KELUAR RESPON KES?
+      </h3>
+
+<p style="
+        font-size:13px;
+        line-height:1.6;
+        color:#64748b;
+        margin-bottom:18px;
+      ">
+        Sistem GPS mengesan anda telah meninggalkan
+        kawasan pejabat melebihi radius 30 meter.
+      </p>
+
+<p style="
+        font-size:12px;
+        color:#64748b;
+        margin-bottom:18px;
+      ">
+        Jawab apabila selamat.
+        Rekod kehadiran kekal aktif sehingga anda
+        mengesahkan tamat tugas.
+      </p>
+
+<!-- YA - MASIH BERTUGAS -->
+
+<button
+        type="button"
+        id="btn-geo-case-yes"
+        class="btn btn-success btn-block"
+        style="
+          padding:15px;
+          flex-direction:column;
+          margin-bottom:12px;
+        "
+        onclick="confirmGeoCaseResponse()"
+      >
+
+<strong>YA — RESPON KES</strong>
+
+<span style="font-size:12px;font-weight:400;">
+          Saya masih dalam waktu bertugas.
+        </span>
+
+</button>
+
+<!-- TIDAK - TAMAT TUGAS -->
+
+<button
+        type="button"
+        id="btn-geo-case-no"
+        class="btn btn-danger btn-block"
+        style="
+          padding:15px;
+          flex-direction:column;
+        "
+        onclick="finishGeoCaseDuty(false)"
+      >
+
+<strong>TIDAK — TAMAT TUGAS</strong>
+
+<span style="font-size:12px;font-weight:400;">
+          Saya sudah habis bekerja. Clock Out sekarang.
+        </span>
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TAMAT MODAL PENGESAHAN RESPON KES -->
 
 <!-- TAB 1: DASHBOARD RINGKASAN -->
 
@@ -2480,12 +2632,11 @@ Status: Menunggu rekod Firebase...
          class="tab-view"
          style="display:none;">
 
-  <div id="duty-schedule-root"></div>
+<div id="duty-schedule-root"></div>
 
 </section>
 
 <!-- TAMAT MODUL JADUAL BERTUGAS -->
-
 
 <!-- TAB 11: AUDIT LOG -->
         <section id="view-admin-audit" class="tab-view" style="display: none;">
@@ -4287,9 +4438,608 @@ function saveGeoPreference(uid, enabled) {
 
 }
 
+	// ==================================================
+// SISTEM PENGESAHAN RESPON KES SJAM HOTSPOT
+// ==================================================
+
+
+// SEMAK SAMA ADA REKOD KEHADIRAN MASIH SAMA
+
+function sameGeoCaseRecord(a, b) {
+
+  return Boolean(
+    a && b &&
+    a.id === b.id &&
+    a.clockIn === b.clockIn
+  );
+
+}
+
+
+// BACA STATUS RESPON KES YANG DISIMPAN DALAM TELEFON
+
+function readGeoCasePreference(uid) {
+
+  try {
+
+    return JSON.parse(
+
+      localStorage.getItem(
+        'hrms_geo_case_' + uid
+      ) || 'null'
+
+    );
+
+  } catch (err) {
+
+    return null;
+
+  }
+
+}
+
+
+// SIMPAN STATUS RESPON KES DALAM TELEFON
+
+function saveGeoCasePreference(uid, record) {
+
+  try {
+
+    localStorage.setItem(
+
+      'hrms_geo_case_' + uid,
+
+      JSON.stringify(record)
+
+    );
+
+  } catch (err) {
+
+    console.warn('Gagal simpan status respon kes:', err);
+
+  }
+
+}
+
+
+// PAPAR ATAU SEMBUNYIKAN BUTANG RESPON KES
+
+function renderGeoCaseControls(session) {
+
+  const responding = Boolean(
+    session?.caseRecord &&
+    session?.caseResponding
+  );
+
+  const pending = Boolean(
+    session?.caseRecord &&
+    !session?.caseResponding
+  );
+
+  const status = document.getElementById(
+    'geo-case-status'
+  );
+
+  const clockOut = document.getElementById(
+    'geo-case-clock-out'
+  );
+
+  const modal = document.getElementById(
+    'modal-geo-case'
+  );
+
+  const yesBtn = document.getElementById(
+    'btn-geo-case-yes'
+  );
+
+  const noBtn = document.getElementById(
+    'btn-geo-case-no'
+  );
+
+  if (status) {
+
+    status.style.display =
+      responding ? 'block' : 'none';
+
+  }
+
+  if (clockOut) {
+
+    clockOut.style.display =
+      responding ? 'inline-flex' : 'none';
+
+    clockOut.disabled =
+      Boolean(session?.caseEnding);
+
+  }
+
+  if (modal) {
+
+    modal.classList.toggle(
+      'show',
+      pending
+    );
+
+  }
+
+  if (yesBtn) {
+
+    yesBtn.disabled =
+      Boolean(session?.caseEnding);
+
+  }
+
+  if (noBtn) {
+
+    noBtn.disabled =
+      Boolean(session?.caseEnding);
+
+  }
+
+}
+
+
+// RESET STATUS APABILA KEMBALI KE PEJABAT
+// ATAU SELEPAS CLOCK OUT
+
+function clearGeoCaseResponse(session) {
+
+  if (!session) return;
+
+  try {
+
+    localStorage.removeItem(
+      'hrms_geo_case_' + session.uid
+    );
+
+  } catch (err) {
+
+    console.warn('Ralat reset respon kes:', err);
+
+  }
+
+  session.caseRecord = null;
+
+  session.caseResponding = false;
+
+  renderGeoCaseControls(session);
+
+}
+
+
+// PAPARKAN SOALAN APABILA STAFF KELUAR PEJABAT
+
+function showGeoCaseDecision(session, record) {
+
+  if (!validGeoSession(session)) {
+
+    return 'Sesi GPS telah tamat.';
+
+  }
+
+  const existingResponse =
+
+    session.caseResponding &&
+
+    sameGeoCaseRecord(
+      session.caseRecord,
+      record
+    );
+
+  const savedResponse = readGeoCasePreference(
+    session.uid
+  );
+
+  session.caseRecord = record;
+
+  session.caseResponding =
+
+    Boolean(
+
+      existingResponse ||
+
+      sameGeoCaseRecord(
+        savedResponse,
+        record
+      )
+
+    );
+
+  renderGeoCaseControls(session);
+
+
+  // JANGAN ULANG SOALAN JIKA STAFF SUDAH PILIH YA
+
+  if (session.caseResponding) {
+
+    return 'SEDANG RESPON KES — Kehadiran masih aktif.';
+
+  }
+
+  return 'Menunggu pengesahan respon kes.';
+
+}
+
+
+// ==================================================
+// STAFF TEKAN YA - RESPON KES
+// ==================================================
+
+function confirmGeoCaseResponse() {
+
+  const session = geoAttendanceSession;
+
+  if (
+
+    !session ||
+
+    !validGeoSession(session) ||
+
+    !session.caseRecord ||
+
+    session.caseEnding
+
+  ) return;
+
+  session.caseResponding = true;
+
+  saveGeoCasePreference(
+
+    session.uid,
+
+    session.caseRecord
+
+  );
+
+  renderGeoCaseControls(session);
+
+  setGeoAttendanceStatus(
+
+    'SEDANG RESPON KES — Clock Out tidak dilakukan.'
+
+  );
+
+  showToast(
+
+    'Status respon kes diaktifkan. Anda masih bertugas.',
+
+    'success'
+
+  );
+
+}
+
+
+// ==================================================
+// STAFF TEKAN TIDAK ATAU TAMAT TUGAS SEMASA RESPON KES
+// ==================================================
+
+async function finishGeoCaseDuty(
+  askConfirmation = true
+) {
+
+  const session = geoAttendanceSession;
+
+  const firebase = window.hrmsFirebase;
+
+  if (
+
+    !session ||
+
+    !validGeoSession(session) ||
+
+    !firebase?.db ||
+
+    !session.caseRecord ||
+
+    session.caseEnding
+
+  ) return;
+
+
+  // ELAKKAN TRANSAKSI BERTINDIH DENGAN SEMAKAN GPS
+
+  if (session.busy) {
+
+    showToast(
+
+      'GPS sedang disemak. Sila cuba sebentar lagi.',
+
+      'warning'
+
+    );
+
+    return;
+
+  }
+
+
+  // BUTANG TAMAT TUGAS HANYA KETIKA RESPON KES
+
+  if (askConfirmation && !session.caseResponding) {
+
+    return;
+
+  }
+
+
+  // PENGESAHAN TAMAT TUGAS
+
+  if (askConfirmation) {
+
+    const confirmed = confirm(
+
+      'TAMAT TUGAS / CLOCK OUT\n\n' +
+
+      'Adakah anda pasti sudah tamat waktu bertugas?\n\n' +
+
+      'Masa Clock Out akan direkodkan sekarang.'
+
+    );
+
+    if (!confirmed) return;
+
+  }
+
+
+  const record = session.caseRecord;
+
+  session.caseEnding = true;
+
+  session.busy = true;
+
+  renderGeoCaseControls(session);
+
+
+  try {
+
+    const {
+
+      doc,
+
+      runTransaction,
+
+      serverTimestamp
+
+    } = await import(
+
+      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+
+    );
+
+
+    if (!validGeoSession(session)) {
+
+      throw new Error('Sesi GPS telah tamat.');
+
+    }
+
+
+    // REKOD CLOCK IN YANG TELAH DIKENAL PASTI
+
+    const attendanceRef = doc(
+
+      firebase.db,
+
+      'attendance_records',
+
+      record.id
+
+    );
+
+
+    // SIMPAN CLOCK OUT KE FIREBASE
+
+    const result = await runTransaction(
+
+      firebase.db,
+
+      async transaction => {
+
+        const snapshot = await transaction.get(
+          attendanceRef
+        );
+
+
+        if (!validGeoSession(session)) {
+
+          throw new Error('Sesi GPS telah tamat.');
+
+        }
+
+
+        if (!snapshot.exists()) {
+
+          throw new Error(
+            'Rekod Clock In tidak ditemui.'
+          );
+
+        }
+
+
+        const attendance = snapshot.data();
+
+        const clockInTime =
+          attendance.clock_in_at?.toMillis?.();
+
+
+        // SEMAK PEMILIK DAN IDENTITI REKOD
+
+        if (
+
+          attendance.user_id !== session.uid ||
+
+          clockInTime !== record.clockIn
+
+        ) {
+
+          throw new Error(
+            'Rekod kehadiran tidak sepadan.'
+          );
+
+        }
+
+
+        // ELAKKAN CLOCK OUT BERGANDA
+
+        if (
+
+          attendance.status === 'LENGKAP' &&
+
+          attendance.clock_out_at
+
+        ) {
+
+          return 'ALREADY_COMPLETED';
+
+        }
+
+
+        // PASTIKAN STAFF MASIH MEMPUNYAI SYIF AKTIF
+
+        if (
+
+          attendance.status !== 'DALAM PROSES' ||
+
+          attendance.clock_out_at !== null
+
+        ) {
+
+          throw new Error(
+            'Tiada rekod kehadiran aktif.'
+          );
+
+        }
+
+
+        // KEKALKAN HAD ASAL SYIF 24 JAM
+
+        if (
+
+          !Number.isFinite(clockInTime) ||
+
+          Date.now() <= clockInTime ||
+
+          Date.now() - clockInTime >= 86400000
+
+        ) {
+
+          throw new Error(
+
+            'Rekod kehadiran perlu disemak oleh ADMIN.'
+
+          );
+
+        }
+
+
+        // SIMPAN MEDAN YANG SAMA SEPERTI RULES ASAL
+
+        transaction.update(
+
+          attendanceRef,
+
+          {
+
+            clock_out_at: serverTimestamp(),
+
+            status: 'LENGKAP'
+
+          }
+
+        );
+
+        return 'CLOCK_OUT';
+
+      }
+
+    );
+
+
+    if (!validGeoSession(session)) return;
+
+
+    // TAMATKAN STATUS RESPON KES
+
+    clearGeoCaseResponse(session);
+
+    session.processed = '';
+
+    session.candidate = null;
+
+
+    if (result === 'ALREADY_COMPLETED') {
+
+      setGeoAttendanceStatus(
+        'Rekod kehadiran telah lengkap.'
+      );
+
+      showToast(
+        'Clock Out telah direkodkan sebelum ini.',
+        'success'
+      );
+
+    } else {
+
+      setGeoAttendanceStatus(
+        'CLOCK OUT BERJAYA — Tamat tugas.'
+      );
+
+      showToast(
+
+        'CLOCK OUT BERJAYA! Terima kasih atas khidmat anda.',
+
+        'success'
+
+      );
+
+    }
+
+
+  } catch (err) {
+
+    console.error('Ralat Clock Out respon kes:', err);
+
+    if (validGeoSession(session)) {
+
+      showToast(
+
+        'Gagal Clock Out. ' + err.message,
+
+        'danger'
+
+      );
+
+    }
+
+  } finally {
+
+    session.caseEnding = false;
+
+    session.busy = false;
+
+    if (geoAttendanceSession === session) {
+
+      renderGeoCaseControls(session);
+
+    }
+
+  }
+
+}
+
+// ==================================================
+// TAMAT SISTEM PENGESAHAN RESPON KES
+// ==================================================
 
 // HENTIKAN PENGESANAN GPS
 function stopGeoAttendance() {
+
+  // SEMBUNYIKAN MODAL DAN BUTANG RESPON KES
+  // TANPA MEMADAM PILIHAN RESPON KES STAFF
+
+  renderGeoCaseControls(null);
+
 
   if (geoAttendanceSession) {
 
@@ -4400,15 +5150,21 @@ function startGeoAttendance() {
 
   const session = {
 
-    uid: currentUser.id,
-    busy: false,
-    candidate: null,
-    candidateAt: 0,
-    processed: '',
-    retryAfter: 0,
-    timer: null
+  uid: currentUser.id,
+  busy: false,
+  candidate: null,
+  candidateAt: 0,
+  processed: '',
+  retryAfter: 0,
+  timer: null,
 
-  };
+  // STATUS RESPON KES
+
+  caseRecord: null,
+  caseResponding: false,
+  caseEnding: false
+
+};
 
   geoAttendanceSession = session;
 
@@ -4759,22 +5515,34 @@ async function syncGeoAttendance(
 
       }
 
-      // STAFF BERADA DI LUAR KAWASAN PEJABAT
-      if (zone === 'OUTSIDE') {
+   // STAFF BERADA DI LUAR KAWASAN PEJABAT
 
-        if (!active) return 'OUT_ALREADY';
+if (zone === 'OUTSIDE') {
 
-        transaction.update(active.ref, {
+  // JIKA TIADA SYIF AKTIF, JANGAN PAPAR SOALAN
 
-          clock_out_at: serverTimestamp(),
+  if (!active) return 'OUT_ALREADY';
 
-          status: 'LENGKAP'
 
-        });
+  // JANGAN TERUS CLOCK OUT
 
-        return 'CLOCK_OUT';
+  // HANTAR MAKLUMAT REKOD UNTUK PENGESAHAN STAFF
 
-      }
+  return {
+
+    type: 'ASK_EXIT',
+
+    record: {
+
+      id: active.id,
+
+      clockIn: active.data().clock_in_at.toMillis()
+
+    }
+
+  };
+
+}
 
       return 'WAIT';
 
@@ -4788,16 +5556,53 @@ async function syncGeoAttendance(
 
   }
 
-  if (result === 'CLOCK_IN') {
 
-    showToast(
-      'CLOCK IN AUTOMATIK BERJAYA!',
-      'success'
-    );
+    // PAPARKAN SOALAN RESPON KES
 
-    return 'CLOCK IN BERJAYA — Dalam kawasan pejabat.';
+if (result?.type === 'ASK_EXIT') {
 
-  }
+  return showGeoCaseDecision(
+
+    session,
+
+    result.record
+
+  );
+
+}
+
+
+// RESET STATUS RESPON KES APABILA STAFF
+// KEMBALI KE PEJABAT ATAU TIADA SYIF AKTIF
+
+if (
+
+  zone === 'INSIDE' ||
+
+  result === 'OUT_ALREADY' ||
+
+  result === 'REVIEW'
+
+) {
+
+  clearGeoCaseResponse(session);
+
+}
+
+
+// KEKALKAN FUNGSI CLOCK IN ASAL
+
+if (result === 'CLOCK_IN') {
+
+  showToast(
+    'CLOCK IN AUTOMATIK BERJAYA!',
+    'success'
+  );
+
+  return 'CLOCK IN BERJAYA — Dalam kawasan pejabat.';
+
+}
+  
 
   if (result === 'CLOCK_OUT') {
 
@@ -5161,10 +5966,35 @@ function renderAttendanceDisplay(session) {
 
   ) {
 
-    statusElement.textContent =
-      'Status: Sedang Bertugas';
+    // SEMAK STATUS RESPON KES STAFF
 
-    statusElement.style.color = '#86efac';
+const isRespondingCase = Boolean(
+
+  geoAttendanceSession?.caseResponding &&
+
+  geoAttendanceSession?.uid === session.uid &&
+
+  geoAttendanceSession?.caseRecord?.clockIn ===
+
+    record.clock_in_at?.toMillis?.()
+
+);
+
+
+// PAPAR STATUS KEHADIRAN
+
+statusElement.textContent = isRespondingCase
+
+  ? '🚑 Status: Sedang Respon Kes'
+
+  : 'Status: Sedang Bertugas';
+
+
+statusElement.style.color = isRespondingCase
+
+  ? '#fbbf24'
+
+  : '#86efac';
 
   }
 
@@ -10276,7 +11106,7 @@ async function linkGoogleCurrentUser() {
 <!-- FUNGSI SIMPAN DAN MUAT REKOD FIREBASE -->
 <script src="./borang-tuntutan-firebase.js?v=2" defer></script>
 
-	<!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL -->
+<!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL -->
 
 <script src="./jadual-bertugas.js?v=1" defer></script>
 <!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL SJAM -->
