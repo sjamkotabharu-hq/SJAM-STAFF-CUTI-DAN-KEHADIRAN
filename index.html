@@ -6066,9 +6066,15 @@ async function loadDecisionSupervisors(action, selectedId = '') {
     confirmBtn.disabled = true;
 
     showToast(
-      'Gagal membaca senarai nama penyelia.',
-      'danger'
-    );
+  'Gagal membaca senarai nama penyelia.',
+  'danger'
+);
+
+alert(
+  'RALAT SENARAI PENYELIA\n\n' +
+  'Kod: ' + (err.code || err.name || '-') + '\n\n' +
+  'Punca: ' + err.message
+);
 
   } finally {
 
