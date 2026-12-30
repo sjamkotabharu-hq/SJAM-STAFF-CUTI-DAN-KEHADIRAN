@@ -1,0 +1,559 @@
+/* ==================================================
+   STAFF HRMS
+   CSS MODUL JADUAL BERTUGAS DIGITAL SJAM HOTSPOT
+   KHUSUS UNTUK MODUL JADUAL BERTUGAS SAHAJA
+   ================================================== */
+
+
+/* ==================================================
+   1. KAWALAN PAPARAN MENU ADMIN DAN STAFF
+   ================================================== */
+
+#menu-duty-schedule[hidden],
+#duty-schedule-root [hidden] {
+
+  display: none !important;
+
+}
+
+
+/* ==================================================
+   2. KAD UTAMA JADUAL BERTUGAS
+   ================================================== */
+
+#duty-schedule-root .ds-app {
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 16px;
+
+  padding: clamp(12px, 2.5vw, 24px);
+
+  box-shadow: 0 1px 3px #0f172a0d;
+
+  color: #0f172a;
+
+  min-width: 0;
+
+}
+
+
+/* ==================================================
+   3. HEADER JADUAL BERTUGAS SJAM
+   ================================================== */
+
+#duty-schedule-root .ds-head {
+
+  background: #142338;
+
+  color: white;
+
+  border-radius: 12px;
+
+  padding: 20px;
+
+  display: flex;
+
+  align-items: flex-start;
+
+  justify-content: space-between;
+
+  gap: 12px;
+
+  flex-wrap: wrap;
+
+}
+
+
+#duty-schedule-root .ds-head h2 {
+
+  font-size: 22px;
+
+  margin: 0 0 5px;
+
+  line-height: 1.25;
+
+}
+
+
+#duty-schedule-root .ds-head p {
+
+  font-size: 11px;
+
+  letter-spacing: .035em;
+
+  color: #cbd5e1;
+
+}
+
+
+/* ==================================================
+   4. STATUS DRAF DAN JADUAL DITERBITKAN
+   ================================================== */
+
+#duty-schedule-root .ds-badge {
+
+  font-size: 11px;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  background: #e0e7ff;
+
+  color: #1e3a8a;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+
+}
+
+
+#duty-schedule-root .ds-badge[data-mode="published"] {
+
+  background: #dcfce7;
+
+  color: #166534;
+
+}
+
+
+/* ==================================================
+   5. PILIH BULAN, TAHUN DAN PASUKAN
+   ================================================== */
+
+#duty-schedule-root .ds-controls,
+#duty-schedule-root .ds-actions {
+
+  display: flex;
+
+  gap: 9px;
+
+  flex-wrap: wrap;
+
+  align-items: flex-end;
+
+  margin-top: 16px;
+
+}
+
+
+#duty-schedule-root .ds-controls label {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  color: #475569;
+
+  flex: 1;
+
+  min-width: 140px;
+
+}
+
+
+#duty-schedule-root input,
+#duty-schedule-root select,
+#duty-schedule-root textarea {
+
+  width: 100%;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 7px;
+
+  padding: 8px;
+
+  font: inherit;
+
+  background: #ffffff;
+
+  color: #0f172a;
+
+  min-width: 0;
+
+  resize: vertical;
+
+}
+
+
+/* ==================================================
+   6. BUTANG VIEW, EDIT, SAVE DAN SHARE
+   ================================================== */
+
+#duty-schedule-root .ds-actions .btn {
+
+  font-size: 12px;
+
+  padding: 9px 12px;
+
+}
+
+
+/* ==================================================
+   7. MESEJ STATUS FIREBASE
+   ================================================== */
+
+#duty-schedule-root #ds-message {
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  margin: 14px 0;
+
+  color: #475569;
+
+  min-height: 20px;
+
+}
+
+
+/* MESEJ RALAT */
+
+#duty-schedule-root #ds-message[data-kind="error"] {
+
+  color: #b91c1c;
+
+  background: #fef2f2;
+
+  padding: 10px;
+
+  border-radius: 8px;
+
+}
+
+
+/* MESEJ BERJAYA */
+
+#duty-schedule-root #ds-message[data-kind="success"] {
+
+  color: #166534;
+
+}
+
+
+/* ==================================================
+   8. PAPARAN EMPAT PASUKAN
+   ================================================== */
+
+#duty-schedule-root .ds-teams {
+
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 10px;
+
+}
+
+
+#duty-schedule-root .ds-team {
+
+  border-radius: 10px;
+
+  padding: 12px;
+
+  min-width: 0;
+
+  border: 1px solid #0f172a18;
+
+}
+
+
+#duty-schedule-root .ds-team strong {
+
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 13px;
+
+}
+
+
+/* ==================================================
+   9. TEAM A — MERAH
+   ================================================== */
+
+#duty-schedule-root .ds-team-A {
+
+  background: #fee2e2;
+
+  color: #991b1b;
+
+}
+
+
+/* ==================================================
+   10. TEAM B — KUNING
+   ================================================== */
+
+#duty-schedule-root .ds-team-B {
+
+  background: #fef3c7;
+
+  color: #92400e;
+
+}
+
+
+/* ==================================================
+   11. TEAM C — HIJAU
+   ================================================== */
+
+#duty-schedule-root .ds-team-C {
+
+  background: #dcfce7;
+
+  color: #166534;
+
+}
+
+
+/* ==================================================
+   12. TEAM D — BIRU
+   ================================================== */
+
+#duty-schedule-root .ds-team-D {
+
+  background: #e0f2fe;
+
+  color: #075985;
+
+}
+
+
+/* ==================================================
+   13. NAMA ANGGOTA PASUKAN
+   ================================================== */
+
+#duty-schedule-root .ds-names {
+
+  white-space: pre-line;
+
+  overflow-wrap: anywhere;
+
+  font-size: 12px;
+
+  line-height: 1.45;
+
+}
+
+
+/* ==================================================
+   14. TAJUK BULAN DAN TAHUN
+   ================================================== */
+
+#duty-schedule-root .ds-period {
+
+  font-weight: 700;
+
+  margin: 20px 0 10px;
+
+  font-size: 15px;
+
+}
+
+
+/* ==================================================
+   15. JADUAL DIGITAL BULANAN
+   ================================================== */
+
+#duty-schedule-root .ds-table-wrap {
+
+  overflow-x: auto;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 10px;
+
+}
+
+
+#duty-schedule-root .ds-table {
+
+  border-collapse: collapse;
+
+  width: 100%;
+
+  min-width: 850px;
+
+  table-layout: fixed;
+
+  font-size: 12px;
+
+}
+
+
+#duty-schedule-root .ds-table th,
+#duty-schedule-root .ds-table td {
+
+  border: 1px solid #e2e8f0;
+
+  text-align: center;
+
+  vertical-align: top;
+
+  padding: 7px;
+
+  overflow-wrap: anywhere;
+
+  white-space: pre-line;
+
+}
+
+
+/* HEADER JADUAL */
+
+#duty-schedule-root .ds-table th {
+
+  background: #f1f5f9;
+
+  color: #334155;
+
+  font-weight: 700;
+
+}
+
+
+/* RUANG HARI DAN TARIKH */
+
+#duty-schedule-root .ds-table th:nth-child(1),
+#duty-schedule-root .ds-table th:nth-child(2) {
+
+  width: 10%;
+
+}
+
+
+/* ==================================================
+   16. PAPARAN PASUKAN PADA SETIAP SYIF
+   ================================================== */
+
+#duty-schedule-root .ds-cell-team {
+
+  padding: 5px 3px;
+
+  border-radius: 5px;
+
+  font-weight: 700;
+
+  margin-bottom: 5px;
+
+}
+
+
+/* ==================================================
+   17. TAPIS PASUKAN
+   ================================================== */
+
+#duty-schedule-root .ds-muted {
+
+  opacity: .28;
+
+}
+
+
+/* ==================================================
+   18. RUANG EDIT JADUAL ADMIN
+   ================================================== */
+
+#duty-schedule-root .ds-table select,
+#duty-schedule-root .ds-table textarea {
+
+  font-size: 12px;
+
+  margin-bottom: 4px;
+
+  padding: 5px;
+
+}
+
+
+/* ==================================================
+   19. STATUS BELUM ADA JADUAL
+   ================================================== */
+
+#duty-schedule-root .ds-empty {
+
+  padding: 28px 12px;
+
+  text-align: center;
+
+  color: #64748b;
+
+  font-size: 13px;
+
+}
+
+
+/* ==================================================
+   20. NOTA JADUAL BERTUGAS
+   ================================================== */
+
+#duty-schedule-root .ds-foot {
+
+  margin-top: 12px;
+
+  font-size: 11px;
+
+  color: #64748b;
+
+  line-height: 1.5;
+
+}
+
+
+/* ==================================================
+   21. PAPARAN RESPONSIVE TELEFON
+   ================================================== */
+
+@media (max-width: 600px) {
+
+  #duty-schedule-root .ds-teams {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+
+  #duty-schedule-root .ds-head {
+
+    padding: 14px;
+
+  }
+
+
+  #duty-schedule-root .ds-head h2 {
+
+    font-size: 19px;
+
+  }
+
+
+  #duty-schedule-root .ds-controls input,
+  #duty-schedule-root .ds-controls select {
+
+    font-size: 16px;
+
+  }
+
+}
+
+
+/* ==================================================
+   TAMAT CSS MODUL JADUAL BERTUGAS DIGITAL
+   SJAM HOTSPOT 999
+   ================================================== */
