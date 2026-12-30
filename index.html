@@ -596,6 +596,147 @@ body {
       gap: 12px;
     }
 
+/* ==================================================
+   PAPARAN JAM CLOCK IN DAN CLOCK OUT STAFF
+   ================================================== */
+
+#attendance-display-panel {
+  flex: 0 0 100%;
+  width: 100%;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+#attendance-display-panel[hidden] {
+  display: none !important;
+}
+
+#attendance-display-panel .ad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+#attendance-display-panel .ad-card {
+  padding: 16px 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+#attendance-display-panel .ad-in {
+  background: #163b30;
+  border: 1px solid rgba(134,239,172,0.2);
+}
+
+#attendance-display-panel .ad-out {
+  background: #49272b;
+  border: 1px solid rgba(252,165,165,0.2);
+}
+
+#attendance-display-panel .ad-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+#attendance-display-panel .ad-in .ad-label,
+#attendance-display-panel .ad-in .ad-caption {
+  color: #86efac;
+}
+
+#attendance-display-panel .ad-out .ad-label,
+#attendance-display-panel .ad-out .ad-caption {
+  color: #fca5a5;
+}
+
+#attendance-display-panel .ad-time {
+  color: #ffffff;
+  font-size: clamp(17px, 5vw, 28px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#attendance-display-panel .ad-caption {
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+#attendance-display-panel .ad-duration {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+}
+
+#attendance-duration {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#attendance-display-panel .ad-footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+#attendance-display-panel .ad-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+#attendance-display-panel .ad-info svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+#attendance-gps-display {
+  color: #86efac;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#attendance-record-date {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+#attendance-sync-note {
+  color: #fbbf24;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+
+  #attendance-display-panel .ad-grid {
+    gap: 10px;
+  }
+
+  #attendance-display-panel .ad-card {
+    padding: 14px 10px;
+  }
+
+}
+
+/* TAMAT CSS PAPARAN KEHADIRAN STAFF */
+
+
 /* Stats Grid */
     .stats-grid {
       display: grid;
@@ -1536,15 +1677,189 @@ body {
 <!-- TAMAT BANNER DASHBOARD -->
 
 <!-- MODULE: REALTIME CLOCK-IN BAR (Asia/Kuala_Lumpur) -->
-        <div class="clock-in-panel">
-          <div class="clock-time-display">
-            <div class="clock-digit" id="live-clock">00:00:00</div>
-            <div class="clock-info-text">
-              <h4 id="live-date">Memuatkan tarikh...</h4>
-              <p>Zon Waktu: Asia/Kuala_Lumpur (MYT)</p>
-            </div>
-          </div>
-                  </div>
+
+<div class="clock-in-panel">
+
+  <!-- JAM DIGITAL MALAYSIA SEDIA ADA -->
+
+  <div class="clock-time-display">
+
+    <div class="clock-digit" id="live-clock">
+      00:00:00
+    </div>
+
+    <div class="clock-info-text">
+
+      <h4 id="live-date">
+        Memuatkan tarikh...
+      </h4>
+
+      <p>Zon Waktu: Asia/Kuala_Lumpur (MYT)</p>
+
+    </div>
+
+  </div>
+
+
+  <!-- PAPARAN KEHADIRAN KHAS STAFF -->
+
+  <div id="attendance-display-panel" hidden>
+
+    <div class="ad-grid">
+
+      <!-- CLOCK IN -->
+
+      <div class="ad-card ad-in">
+
+        <div class="ad-label">
+
+          <i data-lucide="log-in"
+             style="width:18px;height:18px;">
+          </i>
+
+          CLOCK IN
+
+        </div>
+
+        <div class="ad-time"
+             id="attendance-clock-in">
+          --:--:--
+        </div>
+
+        <div class="ad-caption">
+          Waktu Masuk
+        </div>
+
+      </div>
+
+
+      <!-- CLOCK OUT -->
+
+      <div class="ad-card ad-out">
+
+        <div class="ad-label">
+
+          <i data-lucide="log-out"
+             style="width:18px;height:18px;">
+          </i>
+
+          CLOCK OUT
+
+        </div>
+
+        <div class="ad-time"
+             id="attendance-clock-out">
+          --:--:--
+        </div>
+
+        <div class="ad-caption">
+          Waktu Keluar
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- JUMLAH TEMPOH KEHADIRAN -->
+
+    <div class="ad-duration">
+
+      <span>Jumlah Kehadiran</span>
+
+      <span id="attendance-duration">
+        0 jam 0 minit 0 saat
+      </span>
+
+    </div>
+
+
+    <!-- STATUS GPS DAN KEHADIRAN -->
+
+    <div class="ad-footer">
+
+      <div class="ad-info"
+           style="color:#86efac;">
+
+        <i data-lucide="map-pin"></i>
+
+        <span>
+          GPS Automatik — Radius 30 meter
+        </span>
+
+      </div>
+
+      <div id="attendance-gps-display"
+           style="margin-bottom:12px;">
+
+        Menunggu status GPS...
+
+      </div>
+
+
+      <div class="ad-info">
+
+        <i data-lucide="clock"></i>
+
+        <span id="attendance-status-display"
+              style="color:#fbbf24;">
+
+          Status: Menunggu rekod Firebase...
+
+        </span>
+
+      </div>
+
+
+      <div id="attendance-record-date"></div>
+
+      <div id="attendance-sync-note"></div>
+
+    </div>
+
+  </div>
+
+  <!-- TAMAT PAPARAN KEHADIRAN STAFF -->
+
+</div>
+
+<!-- TAMAT MODULE JAM DIGITAL -->
+
+<!-- SISTEM KEHADIRAN AUTOMATIK GPS -->
+<div id="geo-attendance-panel"
+     class="card"
+     style="display:none;padding:18px;">
+
+<div style="display:flex;align-items:center;gap:10px;">
+
+<i data-lucide="map-pin"
+       style="color:var(--success);width:24px;height:24px;">
+    </i>
+
+<strong>KEHADIRAN AUTOMATIK GPS</strong>
+
+</div>
+
+<p id="geo-attendance-status"
+     style="font-size:13px;margin-top:10px;color:var(--slate-600);">
+    GPS belum diaktifkan.
+  </p>
+
+<button type="button"
+          id="geo-attendance-button"
+          class="btn btn-primary btn-sm"
+          style="margin-top:12px;"
+          onclick="toggleGeoAttendance()">
+    Aktifkan GPS
+  </button>
+
+<p style="font-size:11px;color:var(--slate-500);margin-top:10px;">
+    Radius pejabat: 30 meter.
+    Pastikan aplikasi dibuka untuk pengesanan lokasi.
+  </p>
+
+</div>
+<!-- TAMAT SISTEM KEHADIRAN AUTOMATIK GPS -->
 
 <!-- TAB 1: DASHBOARD RINGKASAN -->
 
@@ -2254,16 +2569,16 @@ body {
 
 <p style="font-size: 14px; margin-bottom: 16px;" id="decision-summary-text">Anda sedang membuat keputusan bagi permohonan ini.</p>
 
-		  <!-- NAMA PENYELIA YANG MELULUSKAN CUTI -->
+<!-- NAMA PENYELIA YANG MELULUSKAN CUTI -->
 <div class="form-group"
      id="approval-supervisor-group"
      style="display:none;">
 
-  <label for="new-approval-supervisor">
+<label for="new-approval-supervisor">
     Tambah Nama Penyelia Baharu
   </label>
 
-  <input
+<input
     type="text"
     id="new-approval-supervisor"
     class="form-control"
@@ -2271,7 +2586,7 @@ body {
     placeholder="Masukkan nama penuh penyelia"
   >
 
-  <button
+<button
     type="button"
     id="btn-save-supervisor-name"
     class="btn btn-outline-primary btn-block"
@@ -2283,14 +2598,14 @@ body {
     Simpan Nama Penyelia
   </button>
 
-  <div style="margin-top:18px;">
+<div style="margin-top:18px;">
 
-    <label for="approval-supervisor-select">
+<label for="approval-supervisor-select">
       Nama Penyelia Yang Meluluskan Cuti
       <span style="color:var(--danger);">*</span>
     </label>
 
-    <select
+<select
       id="approval-supervisor-select"
       class="form-control"
     >
@@ -2299,9 +2614,9 @@ body {
       </option>
     </select>
 
-  </div>
+</div>
 
-  <p style="
+<p style="
     font-size:12px;
     color:var(--slate-500);
     margin-top:8px;
@@ -2490,44 +2805,44 @@ body {
       </form>
     </div>
   </div>
-	
-	<!-- MODAL PENGURUSAN KELAYAKAN CUTI ADMIN -->
+
+<!-- MODAL PENGURUSAN KELAYAKAN CUTI ADMIN -->
 <div class="modal-backdrop" id="modal-admin-entitlement">
 
-  <div class="modal-dialog" style="max-width:480px;">
+<div class="modal-dialog" style="max-width:480px;">
 
-    <div class="modal-header">
+<div class="modal-header">
 
-      <h3 class="modal-title">
+<h3 class="modal-title">
         Kelayakan Cuti Tahunan STAFF
       </h3>
 
-      <button type="button"
+<button type="button"
         class="icon-btn"
         onclick="closeModal('modal-admin-entitlement')">
         <i data-lucide="x"></i>
       </button>
 
-    </div>
+</div>
 
-    <div class="modal-body">
+<div class="modal-body">
 
-      <div class="form-group">
+<div class="form-group">
         <label>Nama STAFF</label>
         <input id="admin-ent-name"
           class="form-control" readonly>
       </div>
 
-      <div class="form-group">
+<div class="form-group">
         <label>Tahun</label>
         <input id="admin-ent-year"
           class="form-control" readonly>
       </div>
 
-      <div class="form-group">
+<div class="form-group">
         <label>Kelayakan Cuti Tahunan (Hari)</label>
 
-        <input type="number"
+<input type="number"
           id="admin-ent-days"
           class="form-control"
           min="0"
@@ -2536,20 +2851,20 @@ body {
           oninput="syncAdminEntitlement('entitled')">
       </div>
 
-      <div class="form-group">
+<div class="form-group">
         <label>Cuti Telah Digunakan (Hari)</label>
 
-        <input type="number"
+<input type="number"
           id="admin-ent-used"
           class="form-control"
           style="background:var(--slate-100);"
           readonly>
       </div>
 
-      <div class="form-group">
+<div class="form-group">
         <label>Baki Cuti Semasa (Hari)</label>
 
-        <input type="number"
+<input type="number"
           id="admin-ent-balance"
           class="form-control"
           step="1"
@@ -2557,17 +2872,17 @@ body {
           oninput="syncAdminEntitlement('balance')">
       </div>
 
-    </div>
+</div>
 
-    <div class="modal-footer">
+<div class="modal-footer">
 
-      <button type="button"
+<button type="button"
         class="btn btn-secondary"
         onclick="closeModal('modal-admin-entitlement')">
         Tutup
       </button>
 
-      <button type="button"
+<button type="button"
         id="btn-admin-ent-delete"
         class="btn btn-danger"
         onclick="commitAdminEntitlement(true)">
@@ -2575,7 +2890,7 @@ body {
         Padam Kelayakan
       </button>
 
-      <button type="button"
+<button type="button"
         id="btn-admin-ent-save"
         class="btn btn-success"
         onclick="commitAdminEntitlement(false)">
@@ -2583,9 +2898,9 @@ body {
         Simpan
       </button>
 
-    </div>
+</div>
 
-  </div>
+</div>
 
 </div>
 <!-- TAMAT MODAL KELAYAKAN CUTI ADMIN -->
@@ -3196,14 +3511,20 @@ async function logout() {
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js'
     );
 
-    // TAMATKAN SESI FIREBASE
-    await signOut(firebase.auth);
+    // HENTIKAN SISTEM KEHADIRAN GPS
+stopGeoAttendance();
+
+// TAMATKAN SESI FIREBASE
+await signOut(firebase.auth);
 
     // HENTIKAN FIREBASE REAL-TIME
 if (staffLeaveRealtimeUnsubscribe) {
   staffLeaveRealtimeUnsubscribe();
   staffLeaveRealtimeUnsubscribe = null;
 }
+
+// HENTIKAN PAPARAN KEHADIRAN STAFF
+stopAttendanceDisplay();
 
 // KOSONGKAN MAKLUMAT PENGGUNA
 currentUser = null;
@@ -3433,7 +3754,14 @@ if (entitlementCard) {
 refreshNotifications();
 
 // AKTIFKAN FIREBASE REAL-TIME
-startStaffLeaveRealtimeListener();  
+startStaffLeaveRealtimeListener();
+
+// AKTIFKAN GPS AUTOMATIK
+initGeoAttendance();
+
+// AKTIFKAN PAPARAN JAM KEHADIRAN STAFF
+startAttendanceDisplay();
+
   }
 
     function toggleSidebar() {
@@ -3662,7 +3990,1301 @@ document.getElementById('form-apply-leave').addEventListener('submit', async (e)
   }
 });
 
-    
+    // ================================================
+// SISTEM KEHADIRAN AUTOMATIK GPS - RADIUS 30 METER
+// ================================================
+
+const OFFICE_LAT = 6.0306875;
+const OFFICE_LNG = 102.2409375;
+
+const OFFICE_RADIUS = 30;
+const GPS_MAX_ACCURACY = 15;
+const GPS_INTERVAL = 15000;
+
+let geoAttendanceSession = null;
+
+
+// PAPAR STATUS GPS
+function setGeoAttendanceStatus(message) {
+
+  const el = document.getElementById(
+    'geo-attendance-status'
+  );
+
+  if (el) el.textContent = message;
+
+}
+
+
+// KIRA JARAK GPS DALAM METER
+function distanceFromOffice(lat, lng) {
+
+  const R = 6371000;
+
+  const rad = value =>
+    value * Math.PI / 180;
+
+  const dLat = rad(lat - OFFICE_LAT);
+  const dLng = rad(lng - OFFICE_LNG);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(OFFICE_LAT)) *
+    Math.cos(rad(lat)) *
+    Math.sin(dLng / 2) ** 2;
+
+  return R * 2 * Math.atan2(
+    Math.sqrt(a),
+    Math.sqrt(Math.max(0, 1 - a))
+  );
+
+}
+
+
+// SEMAK SESI GPS
+function validGeoSession(session) {
+
+  return geoAttendanceSession === session &&
+    currentUser?.role === 'STAFF' &&
+    currentUser?.id === session.uid &&
+    window.hrmsFirebase?.auth?.currentUser?.uid === session.uid &&
+    document.visibilityState === 'visible';
+
+}
+
+
+// SIMPAN PILIHAN GPS STAFF
+function saveGeoPreference(uid, enabled) {
+
+  try {
+
+    localStorage.setItem(
+      'hrms_gps_' + uid,
+      enabled ? '1' : '0'
+    );
+
+  } catch (err) {
+    console.warn('GPS preference:', err);
+  }
+
+}
+
+
+// HENTIKAN PENGESANAN GPS
+function stopGeoAttendance() {
+
+  if (geoAttendanceSession) {
+
+    clearInterval(
+      geoAttendanceSession.timer
+    );
+
+    geoAttendanceSession = null;
+
+  }
+
+  const btn = document.getElementById(
+    'geo-attendance-button'
+  );
+
+  if (btn) {
+    btn.textContent = 'Aktifkan GPS';
+  }
+
+  setGeoAttendanceStatus(
+    'Pengesanan GPS tidak aktif.'
+  );
+
+}
+
+
+// AKTIFKAN / NYAHAKTIFKAN GPS
+function toggleGeoAttendance() {
+
+  if (currentUser?.role !== 'STAFF') return;
+
+  if (geoAttendanceSession) {
+
+    saveGeoPreference(currentUser.id, false);
+
+    stopGeoAttendance();
+
+  } else {
+
+    saveGeoPreference(currentUser.id, true);
+
+    startGeoAttendance();
+
+  }
+
+}
+
+
+// PAPAR PANEL GPS UNTUK STAFF SAHAJA
+function initGeoAttendance() {
+
+  stopGeoAttendance();
+
+  const panel = document.getElementById(
+    'geo-attendance-panel'
+  );
+
+  if (!panel) return;
+
+  const isStaff = currentUser?.role === 'STAFF';
+
+  panel.style.display =
+    isStaff ? 'block' : 'none';
+
+  if (!isStaff) return;
+
+  try {
+
+    if (
+      localStorage.getItem(
+        'hrms_gps_' + currentUser.id
+      ) === '1'
+    ) {
+
+      startGeoAttendance();
+
+    }
+
+  } catch (err) {
+    console.warn('GPS preference:', err);
+  }
+
+}
+
+
+// MULAKAN PENGESANAN AUTOMATIK
+function startGeoAttendance() {
+
+  if (currentUser?.role !== 'STAFF') return;
+
+  if (geoAttendanceSession) return;
+
+  if (!navigator.geolocation ||
+      !window.isSecureContext) {
+
+    setGeoAttendanceStatus(
+      'GPS memerlukan browser yang menyokong HTTPS.'
+    );
+
+    return;
+  }
+
+  const session = {
+
+    uid: currentUser.id,
+    busy: false,
+    candidate: null,
+    candidateAt: 0,
+    processed: '',
+    retryAfter: 0,
+    timer: null
+
+  };
+
+  geoAttendanceSession = session;
+
+  document.getElementById(
+    'geo-attendance-button'
+  ).textContent = 'Hentikan GPS';
+
+  setGeoAttendanceStatus(
+    'Sedang mengesan lokasi GPS...'
+  );
+
+  session.timer = setInterval(
+    () => checkGeoAttendance(session),
+    GPS_INTERVAL
+  );
+
+  checkGeoAttendance(session);
+
+}
+
+
+// SEMAK KEDUDUKAN STAFF
+async function checkGeoAttendance(session) {
+
+  if (!validGeoSession(session) ||
+      session.busy) return;
+
+  session.busy = true;
+
+  try {
+
+    const position = await new Promise(
+      (resolve, reject) => {
+
+        navigator.geolocation.getCurrentPosition(
+          resolve,
+          reject,
+          {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 12000
+          }
+        );
+
+      }
+    );
+
+    if (!validGeoSession(session)) return;
+
+    const accuracy = position.coords.accuracy;
+
+    const distance = distanceFromOffice(
+      position.coords.latitude,
+      position.coords.longitude
+    );
+
+    // TOLAK BACAAN GPS TIDAK TEPAT
+    if (
+      !Number.isFinite(accuracy) ||
+      accuracy > GPS_MAX_ACCURACY ||
+      Math.abs(Date.now() - position.timestamp) > 30000
+    ) {
+
+      session.candidate = null;
+
+      setGeoAttendanceStatus(
+        'Menunggu bacaan GPS yang lebih tepat.'
+      );
+
+      return;
+    }
+
+    let zone = null;
+
+    // DISAHKAN DALAM RADIUS
+    if (distance + accuracy <= OFFICE_RADIUS) {
+
+      zone = 'INSIDE';
+
+    }
+
+    // DISAHKAN LUAR RADIUS
+    else if (distance - accuracy > OFFICE_RADIUS) {
+
+      zone = 'OUTSIDE';
+
+    }
+
+    // KEDUDUKAN BERHAMPIRAN SEMPADAN
+    if (!zone) {
+
+      session.candidate = null;
+
+      setGeoAttendanceStatus(
+        'Berhampiran sempadan pejabat. Menunggu pengesahan GPS.'
+      );
+
+      return;
+    }
+
+    const now = Date.now();
+
+    // PERLU DUA BACAAN YANG KONSISTEN
+    if (
+      session.candidate !== zone ||
+      now - session.candidateAt > 45000
+    ) {
+
+      session.candidate = zone;
+      session.candidateAt = now;
+
+      setGeoAttendanceStatus(
+        'Sedang mengesahkan kedudukan...'
+      );
+
+      return;
+    }
+
+    if (now - session.candidateAt < 10000) {
+
+      return;
+
+    }
+
+    session.candidateAt = now;
+
+    const today = new Date(
+      now + 8 * 3600000
+    ).toISOString().slice(0, 10);
+
+    const eventKey = today + '_' + zone;
+
+    if (
+      session.processed === eventKey ||
+      now < session.retryAfter
+    ) return;
+
+    const message = await syncGeoAttendance(
+      session,
+      zone,
+      position.timestamp
+    );
+
+    if (!validGeoSession(session)) return;
+
+    session.processed = eventKey;
+
+    setGeoAttendanceStatus(message);
+
+  } catch (err) {
+
+    if (!validGeoSession(session)) return;
+
+    session.candidate = null;
+
+    if (err.code === 1) {
+
+      saveGeoPreference(session.uid, false);
+
+      stopGeoAttendance();
+
+      setGeoAttendanceStatus(
+        'Akses lokasi ditolak. Sila benarkan GPS.'
+      );
+
+      return;
+
+    }
+
+    session.retryAfter = Date.now() + 60000;
+
+    console.error('Ralat GPS Attendance:', err);
+
+    setGeoAttendanceStatus(
+
+      err.code === 'permission-denied'
+
+        ? 'Akses Firebase ditolak. Semak Security Rules.'
+
+        : 'GPS atau sambungan terganggu. Sistem akan cuba semula.'
+
+    );
+
+  } finally {
+
+    session.busy = false;
+
+  }
+
+}
+
+
+// SIMPAN CLOCK IN / CLOCK OUT AUTOMATIK
+async function syncGeoAttendance(
+  session,
+  zone,
+  positionTime
+) {
+
+  const firebase = window.hrmsFirebase;
+
+  const {
+    doc,
+    runTransaction,
+    serverTimestamp
+  } = await import(
+    'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+  );
+
+  if (!validGeoSession(session)) {
+
+    throw new Error('Sesi GPS tamat.');
+
+  }
+
+  const uid = session.uid;
+  const staffName = currentUser.name;
+
+  const today = new Date(
+    Date.now() + 8 * 3600000
+  ).toISOString().slice(0, 10);
+
+  const yesterday = new Date(
+    Date.now() + 8 * 3600000 - 86400000
+  ).toISOString().slice(0, 10);
+
+  const todayRef = doc(
+    firebase.db,
+    'attendance_records',
+    uid + '_' + today
+  );
+
+  const yesterdayRef = doc(
+    firebase.db,
+    'attendance_records',
+    uid + '_' + yesterday
+  );
+
+  const result = await runTransaction(
+
+    firebase.db,
+
+    async transaction => {
+
+      const todaySnap =
+        await transaction.get(todayRef);
+
+      const yesterdaySnap =
+        await transaction.get(yesterdayRef);
+
+      if (
+        !validGeoSession(session) ||
+        Date.now() - positionTime > 45000
+      ) {
+
+        throw new Error('Bacaan GPS telah tamat.');
+
+      }
+
+      // CARI REKOD CLOCK IN YANG MASIH AKTIF
+      const activeRecords = [
+        yesterdaySnap,
+        todaySnap
+      ].filter(snapshot =>
+
+        snapshot.exists() &&
+        snapshot.data().user_id === uid &&
+        snapshot.data().status === 'DALAM PROSES' &&
+        snapshot.data().clock_out_at === null
+
+      );
+
+      if (activeRecords.length > 1) {
+
+        return 'REVIEW';
+
+      }
+
+      const active = activeRecords[0];
+
+      if (active) {
+
+        const clockInTime =
+          active.data().clock_in_at?.toMillis?.();
+
+        if (
+          !Number.isFinite(clockInTime) ||
+          Date.now() - clockInTime >= 86400000
+        ) {
+
+          return 'REVIEW';
+
+        }
+
+      }
+
+      // STAFF BERADA DALAM KAWASAN PEJABAT
+      if (zone === 'INSIDE') {
+
+        if (active) return 'IN_ALREADY';
+
+        // HALANG CLOCK IN BERULANG PADA HARI SAMA
+        if (todaySnap.exists()) {
+
+          return 'COMPLETED';
+
+        }
+
+        transaction.set(todayRef, {
+
+          user_id: uid,
+
+          staff_name: staffName,
+
+          date: today,
+
+          clock_in_at: serverTimestamp(),
+
+          clock_out_at: null,
+
+          status: 'DALAM PROSES',
+
+          method: 'FIREBASE'
+
+        });
+
+        return 'CLOCK_IN';
+
+      }
+
+      // STAFF BERADA DI LUAR KAWASAN PEJABAT
+      if (zone === 'OUTSIDE') {
+
+        if (!active) return 'OUT_ALREADY';
+
+        transaction.update(active.ref, {
+
+          clock_out_at: serverTimestamp(),
+
+          status: 'LENGKAP'
+
+        });
+
+        return 'CLOCK_OUT';
+
+      }
+
+      return 'WAIT';
+
+    }
+
+  );
+
+  if (!validGeoSession(session)) {
+
+    return 'Sesi GPS telah tamat.';
+
+  }
+
+  if (result === 'CLOCK_IN') {
+
+    showToast(
+      'CLOCK IN AUTOMATIK BERJAYA!',
+      'success'
+    );
+
+    return 'CLOCK IN BERJAYA — Dalam kawasan pejabat.';
+
+  }
+
+  if (result === 'CLOCK_OUT') {
+
+    showToast(
+      'CLOCK OUT AUTOMATIK BERJAYA!',
+      'success'
+    );
+
+    return 'CLOCK OUT BERJAYA — Di luar kawasan pejabat.';
+
+  }
+
+  const messages = {
+
+    IN_ALREADY:
+      'Sedang bertugas — Clock In telah direkodkan.',
+
+    OUT_ALREADY:
+      'Di luar kawasan pejabat — Tiada syif aktif.',
+
+    COMPLETED:
+      'Rekod kehadiran hari ini telah lengkap.',
+
+    REVIEW:
+      'Rekod kehadiran perlu disemak oleh ADMIN.',
+
+    WAIT:
+      'Menunggu pengesahan GPS.'
+
+  };
+
+  return messages[result] || messages.WAIT;
+
+}
+
+
+// SEMAK SEMULA GPS APABILA APLIKASI DIBUKA
+document.addEventListener(
+  'visibilitychange',
+  () => {
+
+    const session = geoAttendanceSession;
+
+    if (!session) return;
+
+    session.candidate = null;
+    session.processed = '';
+
+    if (document.visibilityState === 'visible') {
+
+      checkGeoAttendance(session);
+
+    } else {
+
+      setGeoAttendanceStatus(
+        'GPS dijeda kerana aplikasi berada di latar belakang.'
+      );
+
+    }
+
+  }
+);
+
+// ==================================================
+// PAPARAN CLOCK IN / CLOCK OUT REALTIME STAFF
+// BACA REKOD FIREBASE TANPA MENGUBAH DATA
+// ==================================================
+
+let attendanceDisplaySession = null;
+
+
+// TARIKH MALAYSIA
+
+function attendanceDisplayMYT(daysAgo = 0) {
+
+  return new Date(
+    Date.now() +
+    (8 * 60 * 60 * 1000) -
+    (daysAgo * 24 * 60 * 60 * 1000)
+  ).toISOString().slice(0, 10);
+
+}
+
+
+// FORMAT JAM DARIPADA FIREBASE
+
+function attendanceDisplayTime(timestamp) {
+
+  if (!timestamp ||
+      typeof timestamp.toDate !== 'function') {
+
+    return '--:--:--';
+
+  }
+
+  return timestamp.toDate().toLocaleTimeString(
+    'en-GB',
+    {
+      timeZone: 'Asia/Kuala_Lumpur',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }
+  );
+
+}
+
+
+// KIRA JUMLAH TEMPOH KEHADIRAN
+
+function attendanceDisplayDuration(clockIn, clockOut) {
+
+  if (!clockIn ||
+      typeof clockIn.toMillis !== 'function') {
+
+    return '0 jam 0 minit 0 saat';
+
+  }
+
+  const start = clockIn.toMillis();
+
+  const end =
+    clockOut &&
+    typeof clockOut.toMillis === 'function'
+      ? clockOut.toMillis()
+      : Date.now();
+
+  const seconds = Math.max(
+    0,
+    Math.floor((end - start) / 1000)
+  );
+
+  const hours = Math.floor(seconds / 3600);
+
+  const minutes =
+    Math.floor((seconds % 3600) / 60);
+
+  const remainingSeconds = seconds % 60;
+
+  return hours + ' jam ' +
+         minutes + ' minit ' +
+         remainingSeconds + ' saat';
+
+}
+
+
+// SEMAK SESI PAPARAN STAFF
+
+function validAttendanceDisplaySession(session) {
+
+  return attendanceDisplaySession === session
+
+    && currentUser?.role === 'STAFF'
+
+    && currentUser?.id === session.uid
+
+    && window.hrmsFirebase?.auth
+       ?.currentUser?.uid === session.uid;
+
+}
+
+
+// HENTIKAN PAPARAN DAN FIREBASE LISTENER
+
+function stopAttendanceDisplay() {
+
+  const session = attendanceDisplaySession;
+
+  attendanceDisplaySession = null;
+
+  if (session) {
+
+    clearInterval(session.timer);
+
+    session.unsubscribers.forEach(unsubscribe => {
+
+      unsubscribe();
+
+    });
+
+  }
+
+  const panel = document.getElementById(
+    'attendance-display-panel'
+  );
+
+  if (panel) {
+
+    panel.hidden = true;
+
+  }
+
+}
+
+
+// KEMAS KINI PAPARAN JAM KEHADIRAN
+
+function renderAttendanceDisplay(session) {
+
+  if (!validAttendanceDisplaySession(session)) {
+    return;
+  }
+
+  const clockInElement = document.getElementById(
+    'attendance-clock-in'
+  );
+
+  const clockOutElement = document.getElementById(
+    'attendance-clock-out'
+  );
+
+  const durationElement = document.getElementById(
+    'attendance-duration'
+  );
+
+  const statusElement = document.getElementById(
+    'attendance-status-display'
+  );
+
+  const dateElement = document.getElementById(
+    'attendance-record-date'
+  );
+
+  const syncElement = document.getElementById(
+    'attendance-sync-note'
+  );
+
+  const gpsElement = document.getElementById(
+    'attendance-gps-display'
+  );
+
+
+  // AMBIL STATUS DARIPADA FUNGSI GPS SEDIA ADA
+
+  const existingGPSStatus = document.getElementById(
+    'geo-attendance-status'
+  );
+
+  gpsElement.textContent = existingGPSStatus
+    ? existingGPSStatus.textContent.trim()
+    : 'Status GPS belum tersedia.';
+
+
+  // AMBIL REKOD HARI INI DAN SEMALAM
+
+  const todayEntry = session.records.today;
+
+  const yesterdayEntry = session.records.yesterday;
+
+  const todayRecord = todayEntry?.data || null;
+
+  const yesterdayRecord = yesterdayEntry?.data || null;
+
+
+  // SOKONG SYIF MALAM MELEPASI TENGAH MALAM
+
+  let yesterdayOutDate = '';
+
+  if (yesterdayRecord?.clock_out_at?.toMillis) {
+
+    yesterdayOutDate = new Date(
+
+      yesterdayRecord.clock_out_at.toMillis() +
+
+      (8 * 60 * 60 * 1000)
+
+    ).toISOString().slice(0, 10);
+
+  }
+
+  const useYesterday = yesterdayRecord && (
+
+    (
+      yesterdayRecord.status === 'DALAM PROSES' &&
+      !yesterdayRecord.clock_out_at
+    )
+
+    ||
+
+    yesterdayOutDate === session.day
+
+  );
+
+
+  // UTAMAKAN REKOD HARI INI
+
+  const record = todayRecord ||
+
+    (useYesterday ? yesterdayRecord : null);
+
+
+  // STATUS SAMBUNGAN FIREBASE
+
+  const entries = [todayEntry, yesterdayEntry];
+
+  const hasError = entries.some(
+    entry => entry?.error
+  );
+
+  const hasPending = entries.some(
+    entry => entry?.pending
+  );
+
+  const allConfirmed = entries.every(
+    entry =>
+      entry &&
+      entry.ready &&
+      !entry.cache &&
+      !entry.pending &&
+      !entry.error
+  );
+
+
+  // PAPAR WAKTU
+
+  clockInElement.textContent =
+    attendanceDisplayTime(record?.clock_in_at);
+
+  clockOutElement.textContent =
+    attendanceDisplayTime(record?.clock_out_at);
+
+  durationElement.textContent =
+    attendanceDisplayDuration(
+      record?.clock_in_at,
+      record?.clock_out_at
+    );
+
+  dateElement.textContent =
+    'Tarikh Rekod: ' +
+    (record?.date || session.day);
+
+
+  // BELUM ADA REKOD
+
+  if (!record) {
+
+    statusElement.textContent = allConfirmed
+
+      ? 'Status: Belum Clock In'
+
+      : 'Status: Menunggu semakan rekod...';
+
+    statusElement.style.color = '#fbbf24';
+
+  }
+
+
+  // SUDAH CLOCK IN DAN MASIH BEKERJA
+
+  else if (
+
+    record.status === 'DALAM PROSES' &&
+    record.clock_in_at &&
+    !record.clock_out_at
+
+  ) {
+
+    statusElement.textContent =
+      'Status: Sedang Bertugas';
+
+    statusElement.style.color = '#86efac';
+
+  }
+
+
+  // SUDAH CLOCK OUT
+
+  else if (
+
+    record.status === 'LENGKAP' &&
+    record.clock_in_at &&
+    record.clock_out_at
+
+  ) {
+
+    statusElement.textContent =
+      'Status: Kehadiran Lengkap';
+
+    statusElement.style.color = '#86efac';
+
+  }
+
+
+  // STATUS REKOD LAIN
+
+  else {
+
+    statusElement.textContent =
+      'Status: Rekod perlu disemak';
+
+    statusElement.style.color = '#fbbf24';
+
+  }
+
+
+  // MAKLUMAN SAMBUNGAN DAN PENGESAHAN
+
+  if (hasError) {
+
+    syncElement.textContent =
+      'Gagal membaca rekod Firebase. ' +
+      'Sila semak sambungan atau Rules.';
+
+  } else if (hasPending) {
+
+    syncElement.textContent =
+      'Menunggu pengesahan pelayan Firebase...';
+
+  } else if (!allConfirmed) {
+
+    syncElement.textContent =
+      'Menunggu penyelarasan data Firebase...';
+
+  } else if (
+
+    record?.status === 'DALAM PROSES' &&
+    record?.clock_in_at?.toMillis &&
+    Date.now() - record.clock_in_at.toMillis()
+      > 24 * 60 * 60 * 1000
+
+  ) {
+
+    syncElement.textContent =
+      'Rekod melebihi 24 jam. ' +
+      'Sila hubungi ADMIN untuk semakan.';
+
+  } else if (
+
+    record?.clock_in_at &&
+    !record?.clock_out_at
+
+  ) {
+
+    syncElement.textContent =
+      'Jumlah masa semasa adalah anggaran langsung.';
+
+  } else {
+
+    syncElement.textContent = '';
+
+  }
+
+}
+
+
+// ==================================================
+// FIREBASE REALTIME LISTENER REKOD KEHADIRAN
+// ==================================================
+
+function subscribeAttendanceDisplay(session) {
+
+  if (!validAttendanceDisplaySession(session)) {
+    return;
+  }
+
+
+  // HENTIKAN LISTENER TARIKH LAMA
+
+  session.unsubscribers.forEach(unsubscribe => {
+
+    unsubscribe();
+
+  });
+
+  session.unsubscribers = [];
+
+  session.day = attendanceDisplayMYT();
+
+  session.records = {};
+
+  const listenerDay = session.day;
+
+
+  // HARI INI DAN SEMALAM
+
+  const dates = {
+
+    today: session.day,
+
+    yesterday: attendanceDisplayMYT(1)
+
+  };
+
+
+  Object.entries(dates).forEach(([key, date]) => {
+
+    const reference = session.sdk.doc(
+
+      window.hrmsFirebase.db,
+
+      'attendance_records',
+
+      session.uid + '_' + date
+
+    );
+
+
+    const unsubscribe = session.sdk.onSnapshot(
+
+      reference,
+
+      { includeMetadataChanges: true },
+
+      snapshot => {
+
+        if (
+
+          !validAttendanceDisplaySession(session)
+
+          || session.day !== listenerDay
+
+        ) {
+
+          return;
+
+        }
+
+
+        const pending =
+          snapshot.metadata.hasPendingWrites;
+
+        const previous =
+          session.records[key]?.data || null;
+
+
+        session.records[key] = {
+
+          ready: true,
+
+          cache: snapshot.metadata.fromCache,
+
+          pending: pending,
+
+          error: false,
+
+          data: pending
+            ? previous
+            : snapshot.exists()
+              ? snapshot.data()
+              : null
+
+        };
+
+        renderAttendanceDisplay(session);
+
+      },
+
+
+      error => {
+
+        if (
+
+          !validAttendanceDisplaySession(session)
+
+          || session.day !== listenerDay
+
+        ) {
+
+          return;
+
+        }
+
+        console.error(
+          'Ralat paparan kehadiran:',
+          error
+        );
+
+        session.records[key] = {
+
+          ready: true,
+
+          cache: true,
+
+          pending: false,
+
+          error: true,
+
+          data: null
+
+        };
+
+        renderAttendanceDisplay(session);
+
+      }
+
+    );
+
+    session.unsubscribers.push(unsubscribe);
+
+  });
+
+}
+
+
+// ==================================================
+// AKTIFKAN PAPARAN KEHADIRAN SELEPAS LOGIN STAFF
+// ==================================================
+
+async function startAttendanceDisplay() {
+
+  stopAttendanceDisplay();
+
+  const panel = document.getElementById(
+    'attendance-display-panel'
+  );
+
+  const firebase = window.hrmsFirebase;
+
+
+  // PAPAR UNTUK STAFF SAHAJA
+
+  if (
+
+    !panel ||
+
+    !currentUser ||
+
+    currentUser.role !== 'STAFF' ||
+
+    !firebase?.db ||
+
+    firebase.auth?.currentUser?.uid !== currentUser.id
+
+  ) {
+
+    return;
+
+  }
+
+
+  const session = {
+
+    uid: currentUser.id,
+
+    day: attendanceDisplayMYT(),
+
+    records: {},
+
+    unsubscribers: [],
+
+    timer: null,
+
+    sdk: null
+
+  };
+
+  attendanceDisplaySession = session;
+
+  renderAttendanceDisplay(session);
+
+  panel.hidden = false;
+
+
+  try {
+
+    session.sdk = await import(
+
+      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
+
+    );
+
+
+    if (!validAttendanceDisplaySession(session)) {
+      return;
+    }
+
+
+    // DENGAR PERUBAHAN REKOD FIREBASE
+
+    subscribeAttendanceDisplay(session);
+
+
+    // KEMAS KINI TEMPOH KEHADIRAN SETIAP SAAT
+    // TANPA MEMBUAT BACAAN FIREBASE SETIAP SAAT
+
+    session.timer = setInterval(() => {
+
+      if (!validAttendanceDisplaySession(session)) {
+
+        if (attendanceDisplaySession === session) {
+
+          stopAttendanceDisplay();
+
+        }
+
+        return;
+
+      }
+
+
+      // TUKAR LISTENER APABILA MASUK HARI BAHARU
+
+      if (session.day !== attendanceDisplayMYT()) {
+
+        subscribeAttendanceDisplay(session);
+
+      }
+
+      renderAttendanceDisplay(session);
+
+    }, 1000);
+
+
+  } catch (error) {
+
+    console.error(
+      'Gagal mengaktifkan paparan kehadiran:',
+      error
+    );
+
+    if (validAttendanceDisplaySession(session)) {
+
+      session.records.today = {
+        error: true,
+        data: null
+      };
+
+      renderAttendanceDisplay(session);
+
+    }
+
+  }
+
+}
+
+
+// ==================================================
+// TAMAT PAPARAN CLOCK IN / CLOCK OUT REALTIME
+// ==================================================
+
 
 // CLOCK IN / CLOCK OUT - FIREBASE FIRESTORE PERCUMA
 async function recordAttendance(actionType) {
