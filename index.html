@@ -4235,7 +4235,14 @@ const OFFICE_LAT = 6.0306875;
 const OFFICE_LNG = 102.2409375;
 
 const OFFICE_RADIUS = 30;
+
+// KETEPATAN GPS UNTUK CLOCK OUT
 const GPS_MAX_ACCURACY = 15;
+
+// KETEPATAN GPS UNTUK CLOCK IN
+const GPS_CLOCK_IN_MAX_ACCURACY = 25;
+
+// SELANG BACAAN GPS
 const GPS_INTERVAL = 15000;
 
 let geoAttendanceSession = null;
@@ -5235,12 +5242,20 @@ setGeoAttendanceDistance(
 );
 
 
+// TETAPKAN HAD KETEPATAN MENGIKUT KEDUDUKAN
+const allowedAccuracy =
+  distance <= OFFICE_RADIUS
+    ? GPS_CLOCK_IN_MAX_ACCURACY
+    : GPS_MAX_ACCURACY;
+
 // TOLAK BACAAN GPS TIDAK TEPAT
-    if (
-      !Number.isFinite(accuracy) ||
-      accuracy > GPS_MAX_ACCURACY ||
-      Math.abs(Date.now() - position.timestamp) > 30000
-    ) {
+if (
+  !Number.isFinite(accuracy) ||
+  !Number.isFinite(distance) ||
+  accuracy < 0 ||
+  accuracy > allowedAccuracy ||
+  Math.abs(Date.now() - position.timestamp) > 30000
+) {
 
       session.candidate = null;
 
@@ -5253,12 +5268,16 @@ setGeoAttendanceDistance(
 
     let zone = null;
 
-    // DISAHKAN DALAM RADIUS
-    if (distance + accuracy <= OFFICE_RADIUS) {
+    // DISAHKAN DALAM RADIUS BERDASARKAN
+// ANGGARAN JARAK GPS DAN HAD KETEPATAN CLOCK IN
+if (
+  distance <= OFFICE_RADIUS &&
+  accuracy <= GPS_CLOCK_IN_MAX_ACCURACY
+) {
 
-      zone = 'INSIDE';
+  zone = 'INSIDE';
 
-    }
+}
 
     // DISAHKAN LUAR RADIUS
     else if (distance - accuracy > OFFICE_RADIUS) {
