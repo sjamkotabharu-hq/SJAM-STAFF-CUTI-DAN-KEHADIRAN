@@ -368,23 +368,24 @@
     el('refresh').disabled =
       s.busy || s.editing;
 
-    for (const k of [
+for (const k of [
 
-      'generate',
-      'edit',
-      'save',
-      'cancel',
-      'publish',
-      'published',
-      'draft'
+  'generate',
+  'edit',
+  'save',
+  'delete',
+  'cancel',
+  'publish',
+  'published',
+  'draft'
 
-    ]) {
+]) {
 
-      el(k).hidden = !s.admin;
+  el(k).hidden = !s.admin;
 
-      el(k).disabled = s.busy;
+  el(k).disabled = s.busy;
 
-    }
+}    
 
     el('generate').disabled =
 
@@ -410,8 +411,19 @@
 
     el('cancel').disabled =
 
-      s.busy ||
-      !s.editing;
+  s.busy ||
+  !s.editing;
+
+
+// KAWAL BUTANG PADAM JADUAL
+
+el('delete').disabled =
+
+  s.busy ||
+  s.editing ||
+  s.dirty ||
+  !s.loaded ||
+  (!s.revision && !s.published);
 
     el('publish').disabled =
 
@@ -569,6 +581,18 @@
             SAVE
 
           </button>
+
+          <button
+  id="ds-delete"
+  type="button"
+  class="btn btn-danger"
+  hidden
+>
+  <i data-lucide="trash-2"
+     style="width:16px;height:16px;">
+  </i>
+  PADAM
+</button>
 
           <button id="ds-cancel"
                   type="button"
@@ -745,7 +769,13 @@
     // BUTANG SAVE
 
     el('save').onclick = () =>
-      save(s);
+  save(s);
+
+
+// BUTANG PADAM JADUAL
+
+el('delete').onclick = () =>
+  deleteSchedule(s);
 
 
     // TERBITKAN KEPADA STAFF
@@ -1951,7 +1981,259 @@
 
   }
 
+// ==================================================
+// PADAM JADUAL BERTUGAS BULANAN - ADMIN SAHAJA
+// ==================================================
 
+async function deleteSchedule(s) {
+
+  // SEMAK AKSES ADMIN
+
+  if (
+
+    !admin(s) ||
+    s.busy ||
+    s.editing ||
+    s.dirty ||
+    !s.loaded ||
+    (!s.revision && !s.published)
+
+  ) return;
+
+
+  const period = s.period;
+
+  const expectedDraft = s.revision || 0;
+
+  const expectedPublished =
+    s.published?.revision || 0;
+
+
+  // MESEJ PENGESAHAN
+
+  const warning = expectedPublished
+
+    ? 'Draf dan jadual rasmi akan dipadam.\n' +
+      'STAFF tidak lagi dapat melihat jadual ini.'
+
+    : 'Draf jadual bulan ini akan dipadam.';
+
+
+  const confirmed = confirm(
+
+    'PADAM JADUAL BERTUGAS\n\n' +
+
+    'Bulan: ' + monthLabel(period) + '\n\n' +
+
+    warning + '\n\n' +
+
+    'Jadual bulan lain tidak akan terjejas.\n\n' +
+
+    'Tindakan ini tidak boleh dibatalkan.\n\n' +
+
+    'Adakah anda pasti mahu memadam jadual ini?'
+
+  );
+
+
+  if (!confirmed) return;
+
+
+  s.busy = true;
+
+  refreshButtons(s);
+
+
+  try {
+
+    // RUJUKAN DRAF JADUAL
+
+    const draftRef = ref(
+
+      s,
+      'duty_schedule_drafts',
+      period
+
+    );
+
+
+    // RUJUKAN JADUAL TERBITAN STAFF
+
+    const publishedRef = ref(
+
+      s,
+      'duty_schedules',
+      period
+
+    );
+
+
+    // PADAM MELALUI TRANSAKSI FIREBASE
+
+    await s.sdk.runTransaction(
+
+      db(),
+
+      async transaction => {
+
+        if (!admin(s)) {
+
+          throw new Error(
+            'Sesi ADMIN telah tamat.'
+          );
+
+        }
+
+
+        const draftSnap =
+          await transaction.get(draftRef);
+
+        const publishedSnap =
+          await transaction.get(publishedRef);
+
+
+        // SEMAK JIKA REKOD TELAH BERUBAH
+
+        const draftRevision = draftSnap.exists()
+
+          ? draftSnap.data().revision
+          : 0;
+
+
+        const publishedRevision =
+          publishedSnap.exists()
+
+          ? publishedSnap.data().revision
+          : 0;
+
+
+        if (
+
+          draftRevision !== expectedDraft ||
+
+          publishedRevision !== expectedPublished
+
+        ) {
+
+          throw new Error(
+
+            'Jadual telah berubah. ' +
+            'Sila muat semula sebelum memadam.'
+
+          );
+
+        }
+
+
+        if (!admin(s)) {
+
+          throw new Error(
+            'Sesi ADMIN telah tamat.'
+          );
+
+        }
+
+
+        // PADAM DRAF BULAN DIPILIH
+
+        if (draftSnap.exists()) {
+
+          transaction.delete(draftRef);
+
+        }
+
+
+        // PADAM JADUAL TERBITAN BULAN DIPILIH
+
+        if (publishedSnap.exists()) {
+
+          transaction.delete(publishedRef);
+
+        }
+
+      }
+
+    );
+
+
+    if (!valid(s)) return;
+
+
+    // KOSONGKAN PAPARAN SELEPAS BERJAYA
+
+    s.data = null;
+
+    s.draft = null;
+
+    s.published = null;
+
+    s.revision = 0;
+
+    s.editing = false;
+
+    s.dirty = false;
+
+    s.before = null;
+
+    s.mode = 'draft';
+
+    s.loaded = true;
+
+
+    msg(
+
+      s,
+
+      'Jadual ' + monthLabel(period) +
+
+      ' berjaya dipadam. ' +
+
+      'Tekan Jana automatik untuk membina jadual baharu.',
+
+      'success'
+
+    );
+
+
+  } catch (err) {
+
+    console.error(
+      'Ralat padam jadual:', err
+    );
+
+
+    if (valid(s)) {
+
+      msg(
+
+        s,
+
+        'Gagal memadam jadual: ' + err.message,
+
+        'error'
+
+      );
+
+    }
+
+
+  } finally {
+
+    if (valid(s)) {
+
+      s.busy = false;
+
+      draw(s);
+
+    }
+
+  }
+
+}
+
+// ==================================================
+// TAMAT FUNGSI PADAM JADUAL BERTUGAS
+// ==================================================
   // ==================================================
   // SHARE JADUAL MELALUI WHATSAPP
   // ==================================================
