@@ -4770,23 +4770,20 @@ async function finishGeoCaseDuty(
   }
 
 
-  // PENGESAHAN TAMAT TUGAS
+    // PENGESAHAN TAMAT TUGAS
+  // UNTUK BUTANG TIDAK DAN BUTANG CLOCK OUT
 
-  if (askConfirmation) {
+  const confirmed = confirm(
 
-    const confirmed = confirm(
+    'TAMAT TUGAS / CLOCK OUT\n\n' +
 
-      'TAMAT TUGAS / CLOCK OUT\n\n' +
+    'Adakah anda pasti sudah tamat waktu bertugas?\n\n' +
 
-      'Adakah anda pasti sudah tamat waktu bertugas?\n\n' +
+    'Masa Clock Out akan direkodkan ke Firebase sekarang.'
 
-      'Masa Clock Out akan direkodkan sekarang.'
+  );
 
-    );
-
-    if (!confirmed) return;
-
-  }
+  if (!confirmed) return;
 
 
   const record = session.caseRecord;
@@ -5931,7 +5928,7 @@ function renderAttendanceDisplay(session) {
     entry => entry?.pending
   );
 
-  const allConfirmed = entries.every(
+    const allConfirmed = entries.every(
     entry =>
       entry &&
       entry.ready &&
@@ -5939,6 +5936,78 @@ function renderAttendanceDisplay(session) {
       !entry.pending &&
       !entry.error
   );
+
+
+  // ==================================================
+  // PENYELARASAN CLOCK OUT ANDROID APK DAN HTML
+  // ==================================================
+
+  const gpsSession = geoAttendanceSession;
+
+  if (
+
+    allConfirmed &&
+
+    gpsSession &&
+
+    gpsSession.uid === session.uid &&
+
+    gpsSession.caseRecord &&
+
+    !gpsSession.caseEnding
+
+  ) {
+
+    // SEMAK REKOD YANG TELAH DITAMATKAN
+    // MELALUI ANDROID ATAU HTML
+
+    const completedCase = entries.some(entry => {
+
+      const data = entry?.data;
+
+      if (!data) return false;
+
+      return (
+
+        data.user_id === session.uid &&
+
+        session.uid + '_' + data.date ===
+          gpsSession.caseRecord.id &&
+
+        data.clock_in_at?.toMillis?.() ===
+          gpsSession.caseRecord.clockIn &&
+
+        data.status === 'LENGKAP' &&
+
+        Boolean(data.clock_out_at)
+
+      );
+
+    });
+
+    if (completedCase) {
+
+      // SEMBUNYIKAN POPUP DAN BUTANG RESPON KES
+
+      clearGeoCaseResponse(gpsSession);
+
+      gpsSession.processed = '';
+
+      gpsSession.candidate = null;
+
+      setGeoAttendanceStatus(
+
+        'CLOCK OUT BERJAYA — Rekod Firebase telah diselaraskan.'
+
+      );
+
+    }
+
+  }
+
+  // ==================================================
+  // TAMAT PENYELARASAN ANDROID APK DAN HTML
+  // ==================================================
 
 
   // PAPAR WAKTU
