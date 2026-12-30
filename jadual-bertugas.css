@@ -554,6 +554,366 @@
 
 
 /* ==================================================
+   PAPARAN JADUAL BERTUGAS FULL SCREEN TELEFON
+   TANPA SCROLL KIRI DAN KANAN
+   ================================================== */
+
+@media screen and (max-width: 900px) {
+
+  /* KEKALKAN PAPARAN DALAM LEBAR SKRIN */
+
+  #view-duty-schedule,
+  #duty-schedule-root {
+
+    width: 100%;
+
+    max-width: 100%;
+
+    min-width: 0;
+
+    box-sizing: border-box;
+
+  }
+
+
+  #duty-schedule-root .ds-app {
+
+    width: 100%;
+
+    max-width: 100%;
+
+    min-width: 0;
+
+    padding: 12px;
+
+    box-sizing: border-box;
+
+  }
+
+
+  /* BUANG KEPERLUAN SCROLL MELINTANG */
+
+  #duty-schedule-root .ds-table-wrap {
+
+    width: 100%;
+
+    max-width: 100%;
+
+    min-width: 0;
+
+    overflow: visible;
+
+    border: none;
+
+    border-radius: 0;
+
+  }
+
+
+  /* TUKARKAN JADUAL KEPADA PAPARAN RESPONSIVE */
+
+  #duty-schedule-root .ds-table {
+
+    display: block;
+
+    width: 100%;
+
+    min-width: 0;
+
+    max-width: 100%;
+
+    border: none;
+
+    table-layout: auto;
+
+  }
+
+
+  /* SEMBUNYIKAN HEADER JADUAL KOMPUTER */
+
+  #duty-schedule-root .ds-table thead {
+
+    position: absolute;
+
+    width: 1px;
+
+    height: 1px;
+
+    overflow: hidden;
+
+    clip-path: inset(50%);
+
+  }
+
+
+  #duty-schedule-root .ds-table tbody {
+
+    display: block;
+
+    width: 100%;
+
+    min-width: 0;
+
+  }
+
+
+  /* SETIAP TARIKH MENJADI SATU KAD */
+
+  #duty-schedule-root .ds-table tbody tr {
+
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
+
+    width: 100%;
+
+    min-width: 0;
+
+    margin-bottom: 16px;
+
+    padding: 10px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 12px;
+
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.07);
+
+    box-sizing: border-box;
+
+  }
+
+
+  /* RUANG SETIAP SYIF */
+
+  #duty-schedule-root .ds-table tbody td {
+
+    display: block;
+
+    width: auto;
+
+    min-width: 0;
+
+    max-width: 100%;
+
+    padding: 8px;
+
+    text-align: center;
+
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 8px;
+
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+
+    box-sizing: border-box;
+
+  }
+
+
+  /* TAJUK HARI DAN TARIKH */
+
+  #duty-schedule-root .ds-table td:nth-child(1),
+
+  #duty-schedule-root .ds-table td:nth-child(2) {
+
+    background: #142338;
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    border: none;
+
+    padding: 10px 5px;
+
+  }
+
+
+  /* LABEL SYIF BERTUGAS */
+
+  #duty-schedule-root .ds-table td:nth-child(n+3)::before {
+
+    display: block;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    color: #475569;
+
+    margin-bottom: 7px;
+
+    line-height: 1.5;
+
+    white-space: pre-line;
+
+  }
+
+
+  /* SYIF PAGI */
+
+  #duty-schedule-root .ds-table td:nth-child(3)::before {
+
+    content: "PAGI\A 08:00 - 15:00";
+
+  }
+
+
+  /* SYIF PETANG */
+
+  #duty-schedule-root .ds-table td:nth-child(4)::before {
+
+    content: "PETANG\A 15:00 - 22:00";
+
+  }
+
+
+  /* SYIF MALAM — PAPARAN LEBAR PENUH */
+
+  #duty-schedule-root .ds-table td:nth-child(5) {
+
+    grid-column: 1 / -1;
+
+  }
+
+
+  #duty-schedule-root .ds-table td:nth-child(5)::before {
+
+    content: "MALAM\A 22:00 - 08:00 (+1 HARI)";
+
+  }
+
+
+  /* CUTI PASUKAN PERTAMA */
+
+  #duty-schedule-root .ds-table td:nth-child(6)::before {
+
+    content: "CUTI 1";
+
+  }
+
+
+  /* CUTI PASUKAN KEDUA */
+
+  #duty-schedule-root .ds-table td:nth-child(7)::before {
+
+    content: "CUTI 2";
+
+  }
+
+
+  /* WARNA TEAM A, B, C DAN D KEKAL */
+
+  #duty-schedule-root .ds-cell-team {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    padding: 7px 4px;
+
+    border-radius: 6px;
+
+    margin-bottom: 7px;
+
+  }
+
+
+  /* NAMA ANGGOTA LEBIH JELAS */
+
+  #duty-schedule-root .ds-names {
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    white-space: pre-line;
+
+    overflow-wrap: anywhere;
+
+  }
+
+
+  /* RUANG EDIT ADMIN SESUAI DENGAN TELEFON */
+
+  #duty-schedule-root input,
+
+  #duty-schedule-root select,
+
+  #duty-schedule-root textarea {
+
+    width: 100%;
+
+    max-width: 100%;
+
+    min-width: 0;
+
+    box-sizing: border-box;
+
+  }
+
+
+  #duty-schedule-root .ds-table select,
+
+  #duty-schedule-root .ds-table textarea {
+
+    font-size: 16px;
+
+    padding: 7px;
+
+  }
+
+
+  /* PILIHAN BULAN DAN TAHUN */
+
+  #duty-schedule-root .ds-controls label {
+
+    min-width: 0;
+
+    flex: 1 1 140px;
+
+  }
+
+
+  /* BUTANG ADMIN DAN STAFF */
+
+  #duty-schedule-root .ds-actions .btn {
+
+    max-width: 100%;
+
+    flex: 1 1 auto;
+
+    white-space: normal;
+
+  }
+
+
+  /* EMPAT KAD PASUKAN */
+
+  #duty-schedule-root .ds-teams {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+}
+
+
+/* ==================================================
    TAMAT CSS MODUL JADUAL BERTUGAS DIGITAL
    SJAM HOTSPOT 999
    ================================================== */
