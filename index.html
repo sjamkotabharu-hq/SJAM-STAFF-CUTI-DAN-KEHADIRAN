@@ -1400,18 +1400,19 @@ body {
   <span>Mohon Cuti</span>
 </a>
         </li>
-        <li class="menu-item">
-          <a class="menu-link" onclick="navigateTab('my-leaves')">
-            <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
-            <span>Status Permohonan</span>
-          </a>
-        </li>
-        <li class="menu-item">
-          <a class="menu-link" onclick="navigateTab('leave-balance')">
-            <i data-lucide="pie-chart" style="width: 18px; height: 18px;"></i>
-            <span>Baki Cuti</span>
-          </a>
-                <li class="menu-item">
+        <li class="menu-item" id="menu-my-leaves">
+  <a class="menu-link" onclick="navigateTab('my-leaves')">
+    <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
+    <span>Status Permohonan</span>
+  </a>
+</li>
+        <li class="menu-item" id="menu-leave-balance">
+  <a class="menu-link" onclick="navigateTab('leave-balance')">
+    <i data-lucide="pie-chart" style="width: 18px; height: 18px;"></i>
+    <span>Baki Cuti</span>
+  </a>
+</li>
+	class="menu-item">
           <a class="menu-link" onclick="navigateTab('my-profile')">
             <i data-lucide="user" style="width: 18px; height: 18px;"></i>
             <span>Profil Saya</span>
@@ -2145,10 +2146,14 @@ body {
       <i data-lucide="layout-dashboard" style="width: 20px; height: 20px;"></i>
       <span>Dashboard</span>
     </div>
-    <div class="mobile-nav-item" onclick="navigateTab('my-leaves')">
-      <i data-lucide="calendar" style="width: 20px; height: 20px;"></i>
-      <span>Cuti</span>
-    </div>
+    <div
+  class="mobile-nav-item"
+  id="mobile-my-leaves"
+  onclick="navigateTab('my-leaves')"
+>
+  <i data-lucide="calendar" style="width: 20px; height: 20px;"></i>
+  <span>Cuti</span>
+</div>
     <div
   class="mobile-nav-item"
   id="mobile-apply-leave"
@@ -3380,11 +3385,16 @@ document.getElementById('prof-role').value = currentUser.role;
       const isSupervisor = currentUser.role === 'SUPERVISOR' || currentUser.role === 'ADMIN';
 const isAdmin = currentUser.role === 'ADMIN';
 
-// KAWAL BUTANG MOHON CUTI BERDASARKAN ROLE
+// KAWAL MENU CUTI BERDASARKAN ROLE
+// SEMBUNYIKAN MENU CUTI PERIBADI UNTUK ADMIN SAHAJA
+
 const applyLeaveIds = [
   'menu-apply-leave',
   'header-apply-leave',
-  'mobile-apply-leave'
+  'mobile-apply-leave',
+  'menu-my-leaves',
+  'menu-leave-balance',
+  'mobile-my-leaves'
 ];
 
 applyLeaveIds.forEach(id => {
