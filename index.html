@@ -2624,20 +2624,20 @@ const SESSION_INACTIVITY_LIMIT = 30 * 60 * 1000;
       setInterval(updateTime, 1000);
     }
 
-    // Auto-Logout Sekiranya Tidak Aktif
-    function resetInactivityTimer() {
-      if (sessionTimeoutTimer) clearTimeout(sessionTimeoutTimer);
-      if (currentUser) {
-        sessionTimeoutTimer = setTimeout(() => {
-          showToast('Sesi anda telah tamat tempoh kerana tiada aktiviti.', 'warning');
-          logout();
-        }, SESSION_INACTIVITY_LIMIT);
-      }
-    }
+  // KEKALKAN SESI LOGIN STAFF DAN ADMIN
+// TIADA AUTO-LOGOUT KERANA TIDAK AKTIF
 
-    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(evt => {
-      window.addEventListener(evt, resetInactivityTimer, { passive: true });
-    });
+function resetInactivityTimer() {
+
+  if (sessionTimeoutTimer) {
+
+    clearTimeout(sessionTimeoutTimer);
+
+    sessionTimeoutTimer = null;
+
+  }
+
+}
 
    
     // Toggle Pandangan Log Masuk / Daftar
@@ -2933,12 +2933,18 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js'
     );
 
-    // LOG MASUK MENGGUNAKAN FIREBASE AUTHENTICATION
-    const userCredential = await authSDK.signInWithEmailAndPassword(
-      firebase.auth,
-      loginEmail,
-      password
-    );
+ // KEKALKAN SESI LOGIN DALAM PERANTI
+await authSDK.setPersistence(
+  firebase.auth,
+  authSDK.browserLocalPersistence
+);
+
+// LOG MASUK MENGGUNAKAN FIREBASE AUTHENTICATION
+const userCredential = await authSDK.signInWithEmailAndPassword(
+  firebase.auth,
+  loginEmail,
+  password
+);
 
     // SEMAK PROFIL PEKERJA DALAM CLOUD FIRESTORE
     const loginBerjaya = await loadFirebaseProfileAndInit(
@@ -3007,14 +3013,22 @@ async function loginWithGoogle() {
   try {
 
     const {
-      GoogleAuthProvider,
-      signInWithPopup,
-      getAdditionalUserInfo,
-      deleteUser,
-      signOut
-    } = await import(
-      'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js'
-    );
+  GoogleAuthProvider,
+  signInWithPopup,
+  getAdditionalUserInfo,
+  deleteUser,
+  signOut,
+  setPersistence,
+  browserLocalPersistence
+} = await import(
+  'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js'
+);
+
+// KEKALKAN SESI LOGIN GOOGLE DALAM PERANTI
+await setPersistence(
+  firebase.auth,
+  browserLocalPersistence
+);
 
     const provider = new GoogleAuthProvider();
 
