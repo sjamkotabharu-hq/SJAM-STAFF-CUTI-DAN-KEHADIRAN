@@ -1563,6 +1563,28 @@ body {
   </a>
 </li>
 
+<!-- MENU JADUAL BERTUGAS ADMIN DAN STAFF -->
+
+<li class="menu-item"
+    id="menu-duty-schedule"
+    hidden>
+
+  <a class="menu-link"
+     onclick="navigateTab('duty-schedule')">
+
+    <i data-lucide="calendar-days"
+       style="width:18px;height:18px;">
+    </i>
+
+    <span>Jadual Bertugas</span>
+
+  </a>
+
+</li>
+
+<!-- TAMAT MENU JADUAL BERTUGAS -->
+
+
 <!-- Supervisor Only Navigation -->
         <div class="menu-header supervisor-only" style="display: none;">Penyeliaan Pasukan</div>
         <li class="menu-item supervisor-only" style="display: none;">
@@ -2422,6 +2444,22 @@ Status: Menunggu rekod Firebase...
             </div>
           </div>
         </section>
+
+<!-- ==================================================
+     MODUL JADUAL BERTUGAS DIGITAL SJAM
+     ADMIN DAN STAFF
+     ================================================== -->
+
+<section id="view-duty-schedule"
+         class="tab-view"
+         style="display:none;">
+
+  <div id="duty-schedule-root"></div>
+
+</section>
+
+<!-- TAMAT MODUL JADUAL BERTUGAS -->
+
 
 <!-- TAB 11: AUDIT LOG -->
         <section id="view-admin-audit" class="tab-view" style="display: none;">
@@ -3523,6 +3561,12 @@ if (staffLeaveRealtimeUnsubscribe) {
 // HENTIKAN PAPARAN KEHADIRAN STAFF
 stopAttendanceDisplay();
 
+
+// HENTIKAN MODUL JADUAL BERTUGAS DIGITAL
+
+window.DutySchedule?.stop();
+
+
 // KOSONGKAN MAKLUMAT PENGGUNA
 currentUser = null;
 
@@ -3759,6 +3803,12 @@ initGeoAttendance();
 // AKTIFKAN PAPARAN JAM KEHADIRAN STAFF
 startAttendanceDisplay();
 
+
+// AKTIFKAN MODUL JADUAL BERTUGAS DIGITAL
+// ADMIN DAN STAFF
+
+window.DutySchedule?.init();
+
   }
 
     function toggleSidebar() {
@@ -3796,7 +3846,9 @@ startAttendanceDisplay();
         'admin-employees': 'Pengurusan Pekerja Syarikat',
         'admin-leaves': 'Semua Rekod Cuti Syarikat',
         'admin-attendance': 'Semakan Kehadiran Pekerja',
-        'admin-audit': 'Log Audit & Keselamatan Sistem'
+       'admin-audit': 'Log Audit & Keselamatan Sistem',
+
+'duty-schedule': 'Jadual Bertugas 24 Jam'
       };
       document.getElementById('page-current-title').textContent = titles[tabKey] || 'STAFF HRMS';
 
@@ -3810,6 +3862,17 @@ startAttendanceDisplay();
       if (tabKey === 'admin-leaves') loadAdminLeavesData();
       if (tabKey === 'admin-attendance') loadAdminAttendanceData();
       if (tabKey === 'admin-audit') loadAdminAuditData();
+
+
+// ==================================================
+// BUKA MODUL JADUAL BERTUGAS DIGITAL
+// ==================================================
+
+if (tabKey === 'duty-schedule') {
+
+  window.DutySchedule?.open();
+
+}
 
       document.getElementById('sidebar').classList.remove('open');
       lucide.createIcons();
@@ -10027,5 +10090,9 @@ async function linkGoogleCurrentUser() {
 	<!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL -->
 
 <script src="./jadual-bertugas.js?v=1" defer></script>
+<!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL SJAM -->
+
+<script src="./jadual-bertugas.js?v=1" defer></script>
+
 </body>
 </html>
