@@ -2056,11 +2056,215 @@ TAMAT TUGAS / CLOCK OUT
 
 </div>
 
+
 <!-- TAMAT MODAL PENGESAHAN RESPON KES -->
+
+
+<!-- ==================================================
+     MODAL PENGESAHAN CLOCK IN STAFF
+     RADIUS GPS 30 METER
+     ================================================== -->
+
+<div
+  class="modal-backdrop"
+  id="modal-geo-clock-in"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="geo-clock-in-title"
+>
+
+  <div class="modal-dialog"
+       style="max-width:440px;">
+
+    <div class="modal-body"
+         style="text-align:center;">
+
+      <!-- IKON GPS -->
+
+      <div style="
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        width:72px;
+        height:72px;
+        margin:0 auto 16px;
+        border-radius:50%;
+        background:#ecfdf5;
+        color:#059669;
+      ">
+
+        <i data-lucide="map-pin"
+           style="width:38px;height:38px;">
+        </i>
+
+      </div>
+
+
+      <!-- TAJUK PENGESAHAN KEHADIRAN -->
+
+      <h3 style="
+        font-size:18px;
+        font-weight:700;
+        color:#0f172a;
+        margin-bottom:12px;
+      ">
+
+        PENGESAHAN KEHADIRAN STAFF
+
+      </h3>
+
+
+      <!-- MAKLUMAT GPS -->
+
+      <p style="
+        font-size:13px;
+        line-height:1.6;
+        color:#64748b;
+        margin-bottom:18px;
+      ">
+
+        GPS mengesan anda berada dalam radius
+        30 meter dari pejabat SJAM Hotspot.
+
+      </p>
+
+
+      <!-- SOALAN PENGESAHAN CLOCK IN -->
+
+      <h3
+        id="geo-clock-in-title"
+        style="
+          font-size:21px;
+          font-weight:700;
+          color:#0f172a;
+          margin-bottom:22px;
+          line-height:1.5;
+        "
+      >
+
+        ADAKAH ANDA BERTUGAS HARI INI?
+
+      </h3>
+
+
+      <!-- BUTANG YA - MULA BERTUGAS -->
+
+      <button
+        type="button"
+        id="btn-geo-clock-in-yes"
+        class="btn btn-success btn-block"
+        style="
+          padding:16px;
+          flex-direction:column;
+          margin-bottom:12px;
+        "
+      >
+
+        <i data-lucide="check-circle"
+           style="width:24px;height:24px;">
+        </i>
+
+        <strong>
+          YA — MULA BERTUGAS
+        </strong>
+
+        <span style="
+          font-size:12px;
+          font-weight:400;
+        ">
+
+          Rekod Clock In sekarang.
+
+        </span>
+
+      </button>
+
+
+      <!-- BUTANG TIDAK - TIDAK BERTUGAS -->
+
+      <button
+        type="button"
+        id="btn-geo-clock-in-no"
+        class="btn btn-danger btn-block"
+        style="
+          padding:16px;
+          flex-direction:column;
+          margin-bottom:18px;
+        "
+      >
+
+        <i data-lucide="x-circle"
+           style="width:24px;height:24px;">
+        </i>
+
+        <strong>
+          TIDAK — TIDAK BERTUGAS
+        </strong>
+
+        <span style="
+          font-size:12px;
+          font-weight:400;
+        ">
+
+          Cuti atau urusan peribadi.
+
+        </span>
+
+      </button>
+
+
+      <!-- MAKLUMAN KEHADIRAN -->
+
+      <div style="
+        background:#f1f5f9;
+        padding:12px;
+        border-radius:10px;
+        margin-bottom:16px;
+      ">
+
+        <p
+          id="geo-clock-in-message"
+          style="
+            font-size:12px;
+            color:#64748b;
+            line-height:1.6;
+          "
+        >
+
+          Tiada rekod kehadiran baharu dibuat
+          sehingga anda mengesahkan pilihan.
+
+        </p>
+
+      </div>
+
+
+      <!-- MAKLUMAT ORGANISASI -->
+
+      <p style="
+        font-size:11px;
+        color:#94a3b8;
+        line-height:1.6;
+      ">
+
+        STAFF HRMS<br>
+        SJAM Hotspot Kota Bharu
+
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TAMAT MODAL PENGESAHAN CLOCK IN STAFF -->
+
 
 <!-- TAB 1: DASHBOARD RINGKASAN -->
 
 <section id="view-dashboard" class="tab-view">
+
 
 <!-- DASHBOARD STAFF SEDIA ADA -->
   <div id="dashboard-staff-panel">
