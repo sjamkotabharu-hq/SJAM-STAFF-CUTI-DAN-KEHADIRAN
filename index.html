@@ -2214,7 +2214,7 @@ body {
           </div>
 
 <div class="form-group">
-            <label for="apply-reason">Sebab mohon cuti <span style="color: var(--danger);">*</span></label>
+            <label for="apply-reason">Sebab Permohonan <span style="color: var(--danger);">*</span></label>
             <textarea id="apply-reason" class="form-control" rows="3" placeholder="Sila nyatakan alasan permohonan secara jelas..." required></textarea>
           </div>
 
@@ -2248,14 +2248,14 @@ body {
         <input type="hidden" id="decision-action-type">
 
 <p style="font-size: 14px; margin-bottom: 16px;" id="decision-summary-text">Anda sedang membuat keputusan bagi permohonan ini.</p>
-		  
-		  <!-- PENGURUSAN NAMA PENYELIA ADMIN -->
+
+		  <!-- NAMA PENYELIA YANG MELULUSKAN CUTI -->
 <div class="form-group"
      id="approval-supervisor-group"
      style="display:none;">
 
   <label for="new-approval-supervisor">
-    Tambah Nama Penyelia
+    Tambah Nama Penyelia Baharu
   </label>
 
   <input
@@ -2263,15 +2263,14 @@ body {
     id="new-approval-supervisor"
     class="form-control"
     maxlength="150"
-    placeholder="Taip nama penuh penyelia"
-    autocomplete="off"
+    placeholder="Masukkan nama penuh penyelia"
   >
 
   <button
     type="button"
     id="btn-save-supervisor-name"
-    class="btn btn-primary btn-sm"
-    style="margin-top:10px;margin-bottom:18px;"
+    class="btn btn-outline-primary btn-block"
+    style="margin-top:10px;"
     onclick="saveApprovalSupervisorName()"
   >
     <i data-lucide="save"
@@ -2279,21 +2278,35 @@ body {
     Simpan Nama Penyelia
   </button>
 
-  <label for="approval-supervisor-select">
-    Nama Penyelia Yang Meluluskan Cuti
-    <span style="color:var(--danger);">*</span>
-  </label>
+  <div style="margin-top:18px;">
 
-  <select
-    id="approval-supervisor-select"
-    class="form-control"
-  >
-    <option value="">-- Pilih Nama Penyelia --</option>
-  </select>
+    <label for="approval-supervisor-select">
+      Nama Penyelia Yang Meluluskan Cuti
+      <span style="color:var(--danger);">*</span>
+    </label>
+
+    <select
+      id="approval-supervisor-select"
+      class="form-control"
+    >
+      <option value="">
+        -- Pilih Nama Penyelia --
+      </option>
+    </select>
+
+  </div>
+
+  <p style="
+    font-size:12px;
+    color:var(--slate-500);
+    margin-top:8px;
+  ">
+    Nama penyelia yang disimpan boleh digunakan
+    untuk kelulusan cuti seterusnya.
+  </p>
 
 </div>
-<!-- TAMAT PENGURUSAN NAMA PENYELIA ADMIN -->
-
+<!-- TAMAT NAMA PENYELIA -->
 <div class="form-group" id="reject-reason-group" style="display: none;">
           <label for="decision-reject-reason" style="color: var(--danger);">Sebab Penolakan <span style="color: var(--danger);">*</span></label>
           <textarea id="decision-reject-reason" class="form-control" rows="3" placeholder="Sila nyatakan alasan rasmi penolakan permohonan ini..."></textarea>
@@ -4273,18 +4286,21 @@ document.getElementById('stat-annual-balance').textContent =
           const statusTd = document.createElement('td');
           statusTd.innerHTML = getStatusBadge(req.status);
           tr.appendChild(statusTd);
+addCell(
 
-          addCell(
-
-  (req.status === 'APPROVED'
-    ? req.approval_supervisor_name
-    : null) ||
+  (
+    req.status === 'APPROVED'
+      ? req.approval_supervisor_name
+      : null
+  ) ||
 
   req.decision_by ||
 
-  (req.status === 'PENDING'
-    ? 'Menunggu Kelulusan'
-    : '-')
+  (
+    req.status === 'PENDING'
+      ? 'Menunggu Kelulusan'
+      : '-'
+  )
 
 );
 
@@ -4880,16 +4896,22 @@ async function shareLeaveWhatsApp(requestId) {
           addCell(
 
   (
-    (req.status === 'APPROVED'
-      ? req.approval_supervisor_name
-      : null) ||
+    (
+      req.status === 'APPROVED'
+        ? req.approval_supervisor_name
+        : null
+    ) ||
 
-    req.decision_by || '-'
+    req.decision_by ||
+    '-'
+
   ) +
 
-  (req.rejection_reason
-    ? ' | Alasan: ' + req.rejection_reason
-    : '')
+  (
+    req.rejection_reason
+      ? ' | Alasan: ' + req.rejection_reason
+      : ''
+  )
 
 );
 
@@ -5891,18 +5913,15 @@ async function saveSupervisorEntitlement() {
   }
 }
 
-	// ==================================================
-// PENGURUSAN NAMA PENYELIA ADMIN - FIREBASE
-// ==================================================
+// =============================================
+// SENARAI NAMA PENYELIA KELULUSAN - FIREBASE
+// =============================================
 
 let approvalSupervisorLoadId = 0;
 
 
-// MUAT SENARAI NAMA PENYELIA DARIPADA FIREBASE
-async function loadDecisionSupervisors(
-  action,
-  selectedId = ''
-) {
+// MUAT SENARAI NAMA PENYELIA
+async function loadDecisionSupervisors(action, selectedId = '') {
 
   const firebase = window.hrmsFirebase;
   const uid = firebase?.auth?.currentUser?.uid;
@@ -5919,35 +5938,49 @@ async function loadDecisionSupervisors(
     'decision-confirm-btn'
   );
 
+  const saveBtn = document.getElementById(
+    'btn-save-supervisor-name'
+  );
+
   const loadId = ++approvalSupervisorLoadId;
 
-  group.style.display = 'none';
+  const showSupervisor =
+    currentUser?.role === 'ADMIN' &&
+    action === 'APPROVE';
 
-  select.disabled = true;
+  group.style.display =
+    showSupervisor ? 'block' : 'none';
 
-  select.innerHTML =
-    '<option value="">-- Pilih Nama Penyelia --</option>';
+  select.onchange = null;
+  select.value = '';
 
-  confirmBtn.disabled = false;
+  // KEKALKAN FUNGSI PENOLAKAN DAN SUPERVISOR LAMA
+  if (!showSupervisor) {
 
-  // HANYA PAPAR UNTUK ADMIN YANG MELULUSKAN CUTI
-  if (
-    !currentUser ||
-    currentUser.role !== 'ADMIN' ||
-    action !== 'APPROVE'
-  ) return;
+    confirmBtn.disabled = false;
+    return;
 
-  group.style.display = 'block';
+  }
 
   confirmBtn.disabled = true;
+  select.disabled = true;
+  saveBtn.disabled = true;
 
   select.innerHTML =
-    '<option value="">Memuatkan nama penyelia...</option>';
+    '<option value="">Memuatkan senarai penyelia...</option>';
+
+  const isCurrent = () =>
+    loadId === approvalSupervisorLoadId &&
+    currentUser?.id === uid &&
+    currentUser?.role === 'ADMIN' &&
+    firebase?.auth?.currentUser?.uid === uid &&
+    document.getElementById('modal-decision')
+      .classList.contains('show');
 
   try {
 
     if (!firebase?.db || !uid ||
-        uid !== currentUser.id) {
+        uid !== currentUser?.id) {
 
       throw new Error('Sesi ADMIN tidak sah.');
 
@@ -5956,32 +5989,26 @@ async function loadDecisionSupervisors(
     const {
       collection,
       getDocs
+
     } = await import(
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
     );
 
-    // AMBIL SENARAI PENYELIA YANG TELAH DISIMPAN
     const snapshot = await getDocs(
-      collection(
-        firebase.db,
-        'approval_supervisors'
-      )
+      collection(firebase.db, 'approval_supervisors')
     );
 
-    if (
-      loadId !== approvalSupervisorLoadId ||
-      firebase.auth.currentUser?.uid !== uid
-    ) return;
+    if (!isCurrent()) return;
 
     const supervisors = snapshot.docs
       .map(d => ({
         ...d.data(),
         id: d.id
       }))
-      .filter(s =>
-        s.is_active === true &&
-        typeof s.name === 'string' &&
-        s.name.trim() !== ''
+      .filter(item =>
+        item.is_active === true &&
+        typeof item.name === 'string' &&
+        item.name.trim() !== ''
       )
       .sort((a, b) =>
         a.name.localeCompare(b.name)
@@ -5990,73 +6017,61 @@ async function loadDecisionSupervisors(
     select.innerHTML =
       '<option value="">-- Pilih Nama Penyelia --</option>';
 
-    supervisors.forEach(s => {
+    supervisors.forEach(supervisor => {
 
       const option = document.createElement('option');
 
-      option.value = s.id;
-      option.textContent = s.name;
+      option.value = supervisor.id;
+      option.textContent = supervisor.name;
 
       select.appendChild(option);
 
     });
 
+    if (selectedId) {
+      select.value = selectedId;
+    }
+
     select.disabled = false;
-    select.value = selectedId;
+
+    select.onchange = () => {
+      confirmBtn.disabled = !select.value;
+    };
 
     confirmBtn.disabled = !select.value;
 
-    select.onchange = () => {
-
-      confirmBtn.disabled = !select.value;
-
-    };
-
   } catch (err) {
 
-    if (
-      loadId !== approvalSupervisorLoadId
-    ) return;
+    console.error('Ralat senarai penyelia:', err);
 
-    console.error(
-      'Ralat muat nama penyelia:', err
-    );
+    if (!isCurrent()) return;
 
     select.innerHTML =
-      '<option value="">Gagal memuatkan nama penyelia</option>';
+      '<option value="">Gagal memuatkan penyelia</option>';
+
+    confirmBtn.disabled = true;
 
     showToast(
-      'Gagal memuatkan nama penyelia daripada Firebase.',
+      'Gagal membaca senarai nama penyelia.',
       'danger'
     );
+
+  } finally {
+
+    if (isCurrent()) {
+      saveBtn.disabled = false;
+    }
 
   }
 
 }
 
 
-// SIMPAN NAMA PENYELIA BAHARU
+// SIMPAN NAMA PENYELIA BAHARU KE FIREBASE
 async function saveApprovalSupervisorName() {
 
   const firebase = window.hrmsFirebase;
   const uid = firebase?.auth?.currentUser?.uid;
-
-  if (
-    !firebase?.db ||
-    !uid ||
-    !currentUser ||
-    uid !== currentUser.id ||
-    currentUser.role !== 'ADMIN'
-  ) {
-
-    showToast(
-      'Akses ADMIN diperlukan.',
-      'danger'
-    );
-
-    return;
-
-  }
 
   const input = document.getElementById(
     'new-approval-supervisor'
@@ -6066,13 +6081,33 @@ async function saveApprovalSupervisorName() {
     'btn-save-supervisor-name'
   );
 
+  const select = document.getElementById(
+    'approval-supervisor-select'
+  );
+
+  const confirmBtn = document.getElementById(
+    'decision-confirm-btn'
+  );
+
   const action = document.getElementById(
     'decision-action-type'
   ).value;
 
-  if (action !== 'APPROVE' || btn.disabled) return;
+  if (!firebase?.db ||
+      !uid ||
+      !currentUser ||
+      uid !== currentUser.id ||
+      currentUser.role !== 'ADMIN' ||
+      action !== 'APPROVE') {
 
-  const name = input.value.trim().replace(/\s+/g, ' ');
+    showToast('Akses ADMIN diperlukan.', 'danger');
+    return;
+
+  }
+
+  const name = input.value
+    .trim()
+    .replace(/\s+/g, ' ');
 
   if (!name || name.length > 150) {
 
@@ -6087,7 +6122,19 @@ async function saveApprovalSupervisorName() {
 
   const loadId = approvalSupervisorLoadId;
 
+  const isCurrent = () =>
+    loadId === approvalSupervisorLoadId &&
+    currentUser?.id === uid &&
+    currentUser?.role === 'ADMIN' &&
+    firebase.auth.currentUser?.uid === uid &&
+    document.getElementById('modal-decision')
+      .classList.contains('show');
+
+  if (!isCurrent() || btn.disabled) return;
+
   btn.disabled = true;
+  select.disabled = true;
+  confirmBtn.disabled = true;
 
   try {
 
@@ -6095,22 +6142,19 @@ async function saveApprovalSupervisorName() {
       doc,
       runTransaction,
       serverTimestamp
+
     } = await import(
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
     );
 
-    // ELAKKAN NAMA PENYELIA BERGANDA
+    // ELAKKAN NAMA YANG SAMA DISIMPAN BERULANG KALI
     const supervisorId =
-      'name_' + encodeURIComponent(
-        name.toLowerCase()
-      );
+      'name_' + encodeURIComponent(name.toLowerCase());
 
     const supervisorRef = doc(
-
       firebase.db,
       'approval_supervisors',
       supervisorId
-
     );
 
     await runTransaction(
@@ -6121,7 +6165,7 @@ async function saveApprovalSupervisorName() {
           doc(firebase.db, 'profiles', uid)
         );
 
-        const existing = await transaction.get(
+        const supervisorSnap = await transaction.get(
           supervisorRef
         );
 
@@ -6131,82 +6175,76 @@ async function saveApprovalSupervisorName() {
           adminSnap.data().is_active !== true
         ) {
 
-          throw new Error('Akses ADMIN tidak sah.');
+          throw new Error('Akaun ADMIN tidak sah.');
 
         }
 
-        if (existing.exists()) {
+        if (supervisorSnap.exists()) {
 
-          if (existing.data().is_active !== true) {
-
-            throw new Error(
-              'Nama penyelia tidak aktif.'
-            );
-
+          if (supervisorSnap.data().is_active !== true) {
+            throw new Error('Nama penyelia tidak aktif.');
           }
 
-        } else {
-
-          transaction.set(supervisorRef, {
-
-            name: name,
-            is_active: true,
-            created_by_uid: uid,
-            created_at: serverTimestamp()
-
-          });
+          // GUNAKAN NAMA SEDIA ADA TANPA REKOD BERGANDA
+          return;
 
         }
+
+        transaction.set(supervisorRef, {
+
+          name: name,
+          is_active: true,
+          created_by_uid: uid,
+          created_at: serverTimestamp()
+
+        });
 
       }
     );
+
+    if (!isCurrent()) return;
+
+    input.value = '';
 
     showToast(
       'Nama penyelia tersedia dalam Firebase!',
       'success'
     );
 
-    if (
-      loadId === approvalSupervisorLoadId &&
-      firebase.auth.currentUser?.uid === uid &&
-      document.getElementById(
-        'modal-decision'
-      ).classList.contains('show')
-    ) {
-
-      input.value = '';
-
-      // MUAT SEMULA DAN PILIH NAMA YANG DISIMPAN
-      await loadDecisionSupervisors(
-        'APPROVE',
-        supervisorId
-      );
-
-    }
+    // MUAT SEMULA DROPDOWN DAN PILIH NAMA TERSEBUT
+    await loadDecisionSupervisors(
+      'APPROVE',
+      supervisorId
+    );
 
   } catch (err) {
 
-    console.error(
-      'Ralat simpan nama penyelia:', err
-    );
+    console.error('Ralat simpan nama penyelia:', err);
+
+    if (!isCurrent()) return;
 
     showToast(
-      'Gagal menyimpan nama penyelia. Semak Firebase Rules.',
+      err.code === 'permission-denied'
+        ? 'Akses ditolak. Semak Firebase Rules.'
+        : 'Gagal menyimpan nama penyelia.',
       'danger'
     );
 
   } finally {
 
-    btn.disabled = false;
+    if (isCurrent()) {
+
+      btn.disabled = false;
+      select.disabled = false;
+      confirmBtn.disabled = !select.value;
+
+    }
 
   }
 
 }
 
-// ==================================================
-// TAMAT PENGURUSAN NAMA PENYELIA
-// ==================================================
-
+// TAMAT SENARAI NAMA PENYELIA
     function openDecisionModal(requestId, action, staffName) {
       document.getElementById('decision-request-id').value = requestId;
       document.getElementById('decision-action-type').value = action;
@@ -6232,13 +6270,14 @@ async function saveApprovalSupervisorName() {
   'modal-decision'
 ).classList.add('show');
 
-// KOSONGKAN RUANGAN TAMBAH NAMA
+// KOSONGKAN RUANG NAMA PENYELIA
 document.getElementById(
   'new-approval-supervisor'
 ).value = '';
 
-// MUAT SENARAI NAMA PENYELIA
+// MUAT SENARAI PENYELIA DARIPADA FIREBASE
 loadDecisionSupervisors(action);
+    }
 
     
  // KEPUTUSAN PENYELIA - FIREBASE FIRESTORE
@@ -6273,25 +6312,17 @@ async function executeDecision() {
   }
 
   // SEBAB PENOLAKAN
-if (action === 'REJECT' &&
-    (!rejectReason || rejectReason.length > 1000)) {
+  if (action === 'REJECT' &&
+      (!rejectReason || rejectReason.length > 1000)) {
+    showToast('Masukkan sebab penolakan (maksimum 1000 aksara).', 'warning');
+    return;
+  }
 
-  showToast(
-    'Masukkan sebab penolakan (maksimum 1000 aksara).',
-    'warning'
-  );
+  // SEMAK NAMA PENYELIA YANG DIPILIH
+const selectedSupervisorId = document.getElementById(
+  'approval-supervisor-select'
+).value;
 
-  return;
-
-}
-
-// AMBIL NAMA PENYELIA YANG DIPILIH
-const selectedSupervisorId =
-  document.getElementById(
-    'approval-supervisor-select'
-  ).value;
-
-// ADMIN WAJIB MEMILIH PENYELIA UNTUK KELULUSAN
 if (
   currentUser.role === 'ADMIN' &&
   action === 'APPROVE' &&
@@ -6309,7 +6340,7 @@ if (
 
 confirmBtn.disabled = true;
 
-  try {
+try {
 
     const {
       doc,
@@ -6364,13 +6395,13 @@ confirmBtn.disabled = true;
         throw new Error('Tidak boleh membuat keputusan untuk cuti sendiri.');
       }
 
-      // DATA KEPUTUSAN CUTI SEDIA ADA
-const updateData = {
+      const updateData = {
 
   status: action === 'APPROVE'
     ? 'APPROVED'
     : 'REJECTED',
 
+  // KEKALKAN IDENTITI ADMIN UNTUK AUDIT
   decision_by: profile.name,
   decision_by_uid: uid,
   decided_at: serverTimestamp()
@@ -6378,7 +6409,7 @@ const updateData = {
 };
 
 
-// SIMPAN PENYELIA PILIHAN ADMIN
+// SIMPAN NAMA PENYELIA YANG DIPILIH OLEH ADMIN
 if (
   profile.role === 'ADMIN' &&
   action === 'APPROVE'
@@ -6387,28 +6418,25 @@ if (
   if (!selectedSupervisorId) {
 
     throw new Error(
-      'Sila pilih nama penyelia.'
+      'Sila pilih nama penyelia terlebih dahulu.'
     );
 
   }
 
   const supervisorRef = doc(
-
     firebase.db,
     'approval_supervisors',
     selectedSupervisorId
-
   );
 
   const supervisorSnap = await transaction.get(
     supervisorRef
   );
 
-  // SEMAK NAMA PENYELIA DALAM FIRESTORE
   if (!supervisorSnap.exists()) {
 
     throw new Error(
-      'Rekod nama penyelia tidak ditemui.'
+      'Nama penyelia tidak ditemui.'
     );
 
   }
@@ -6427,7 +6455,6 @@ if (
 
   }
 
-  // SIMPAN NAMA PENYELIA YANG MELULUSKAN
   updateData.approval_supervisor_name =
     supervisor.name;
 
@@ -6437,7 +6464,7 @@ if (
 }
 
 
-// KEKALKAN FUNGSI PENOLAKAN ASAL
+// KEKALKAN FUNGSI PENOLAKAN SEDIA ADA
 if (action === 'REJECT') {
 
   updateData.rejection_reason = rejectReason;
@@ -6445,7 +6472,7 @@ if (action === 'REJECT') {
 }
 
 
-// SIMPAN KE FIREBASE FIRESTORE
+// SIMPAN KEPUTUSAN KE FIREBASE
 transaction.update(requestRef, updateData);
 
     });
@@ -6759,7 +6786,7 @@ function createLeaveAction(label, icon, css, mode) {
 
   button.innerHTML = `
     <i data-lucide="${icon}"
-      style="width:14px;height:14px;"></i>
+       style="width:14px;height:14px;"></i>
     ${label}
   `;
 
@@ -6934,7 +6961,6 @@ async function openAdminEntitlementModal(staff, mode) {
 
     showToast('Akses ADMIN diperlukan.', 'danger');
     return;
-
   }
 
   const loadId = ++adminEntitlementLoadId;
@@ -7003,7 +7029,6 @@ async function openAdminEntitlementModal(staff, mode) {
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
     );
 
-    // AMBIL KELAYAKAN DAN REKOD CUTI STAFF
     const [entitlementSnap, leaveSnap] =
       await Promise.all([
 
@@ -7092,7 +7117,6 @@ async function openAdminEntitlementModal(staff, mode) {
 
     });
 
-    // SIMPAN MAKLUMAT SEMENTARA
     adminEntitlementState = {
 
       staffId: staff.id,
@@ -7105,7 +7129,6 @@ async function openAdminEntitlementModal(staff, mode) {
 
     };
 
-    // PAPARKAN MAKLUMAT
     daysInput.value =
       Number.isInteger(entitled)
         ? entitled
@@ -7120,7 +7143,6 @@ async function openAdminEntitlementModal(staff, mode) {
         ? entitled - used
         : '';
 
-    // KAWALAN MODE EDIT
     daysInput.readOnly = mode !== 'edit';
     balanceInput.readOnly = mode !== 'edit';
 
@@ -7328,7 +7350,6 @@ async function commitAdminEntitlement(doDelete) {
 
         } else {
 
-          // SIMPAN KELAYAKAN CUTI STAFF
           transaction.set(
 
             entitlementRef,
