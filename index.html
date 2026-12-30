@@ -724,18 +724,17 @@ body {
 
 @media (max-width: 600px) {
 
-  #attendance-display-panel .ad-grid {
+#attendance-display-panel .ad-grid {
     gap: 10px;
   }
 
-  #attendance-display-panel .ad-card {
+#attendance-display-panel .ad-card {
     padding: 14px 10px;
   }
 
 }
 
 /* TAMAT CSS PAPARAN KEHADIRAN STAFF */
-
 
 /* Stats Grid */
     .stats-grid {
@@ -1306,6 +1305,10 @@ body {
 <!-- CSS BORANG TUNTUTAN CREW GANTIAN -->
 <link rel="stylesheet" href="./borang-tuntutan.css?v=1">
 
+<!-- CSS MODUL JADUAL BERTUGAS DIGITAL -->
+
+<link rel="stylesheet" href="./jadual-bertugas.css?v=1">
+
 </head>
 <body>
 <!-- 1. AUTH SCREEN (LOGIN & DAFTAR SENDIRI TANPA KOD HR) -->
@@ -1680,146 +1683,140 @@ body {
 
 <div class="clock-in-panel">
 
-  <!-- JAM DIGITAL MALAYSIA SEDIA ADA -->
+<!-- JAM DIGITAL MALAYSIA SEDIA ADA -->
 
-  <div class="clock-time-display">
+<div class="clock-time-display">
 
-    <div class="clock-digit" id="live-clock">
+<div class="clock-digit" id="live-clock">
       00:00:00
     </div>
 
-    <div class="clock-info-text">
+<div class="clock-info-text">
 
-      <h4 id="live-date">
+<h4 id="live-date">
         Memuatkan tarikh...
       </h4>
 
-      <p>Zon Waktu: Asia/Kuala_Lumpur (MYT)</p>
+<p>Zon Waktu: Asia/Kuala_Lumpur (MYT)</p>
 
-    </div>
+</div>
 
-  </div>
+</div>
 
+<!-- PAPARAN KEHADIRAN KHAS STAFF -->
 
-  <!-- PAPARAN KEHADIRAN KHAS STAFF -->
+<div id="attendance-display-panel" hidden>
 
-  <div id="attendance-display-panel" hidden>
+<div class="ad-grid">
 
-    <div class="ad-grid">
+<!-- CLOCK IN -->
 
-      <!-- CLOCK IN -->
+<div class="ad-card ad-in">
 
-      <div class="ad-card ad-in">
+<div class="ad-label">
 
-        <div class="ad-label">
-
-          <i data-lucide="log-in"
+<i data-lucide="log-in"
              style="width:18px;height:18px;">
           </i>
 
-          CLOCK IN
+CLOCK IN
 
-        </div>
+</div>
 
-        <div class="ad-time"
+<div class="ad-time"
              id="attendance-clock-in">
           --:--:--
         </div>
 
-        <div class="ad-caption">
+<div class="ad-caption">
           Waktu Masuk
         </div>
 
-      </div>
+</div>
 
+<!-- CLOCK OUT -->
 
-      <!-- CLOCK OUT -->
+<div class="ad-card ad-out">
 
-      <div class="ad-card ad-out">
+<div class="ad-label">
 
-        <div class="ad-label">
-
-          <i data-lucide="log-out"
+<i data-lucide="log-out"
              style="width:18px;height:18px;">
           </i>
 
-          CLOCK OUT
+CLOCK OUT
 
-        </div>
+</div>
 
-        <div class="ad-time"
+<div class="ad-time"
              id="attendance-clock-out">
           --:--:--
         </div>
 
-        <div class="ad-caption">
+<div class="ad-caption">
           Waktu Keluar
         </div>
 
-      </div>
+</div>
 
-    </div>
+</div>
 
+<!-- JUMLAH TEMPOH KEHADIRAN -->
 
-    <!-- JUMLAH TEMPOH KEHADIRAN -->
+<div class="ad-duration">
 
-    <div class="ad-duration">
+<span>Jumlah Kehadiran</span>
 
-      <span>Jumlah Kehadiran</span>
-
-      <span id="attendance-duration">
+<span id="attendance-duration">
         0 jam 0 minit 0 saat
       </span>
 
-    </div>
+</div>
 
+<!-- STATUS GPS DAN KEHADIRAN -->
 
-    <!-- STATUS GPS DAN KEHADIRAN -->
+<div class="ad-footer">
 
-    <div class="ad-footer">
-
-      <div class="ad-info"
+<div class="ad-info"
            style="color:#86efac;">
 
-        <i data-lucide="map-pin"></i>
+<i data-lucide="map-pin"></i>
 
-        <span>
+<span>
           GPS Automatik — Radius 30 meter
         </span>
 
-      </div>
+</div>
 
-      <div id="attendance-gps-display"
+<div id="attendance-gps-display"
            style="margin-bottom:12px;">
 
-        Menunggu status GPS...
+Menunggu status GPS...
 
-      </div>
+</div>
 
+<div class="ad-info">
 
-      <div class="ad-info">
+<i data-lucide="clock"></i>
 
-        <i data-lucide="clock"></i>
-
-        <span id="attendance-status-display"
+<span id="attendance-status-display"
               style="color:#fbbf24;">
 
-          Status: Menunggu rekod Firebase...
+Status: Menunggu rekod Firebase...
 
-        </span>
+</span>
 
-      </div>
+</div>
 
+<div id="attendance-record-date"></div>
 
-      <div id="attendance-record-date"></div>
+<div id="attendance-sync-note"></div>
 
-      <div id="attendance-sync-note"></div>
+</div>
 
-    </div>
+</div>
 
-  </div>
-
-  <!-- TAMAT PAPARAN KEHADIRAN STAFF -->
+<!-- TAMAT PAPARAN KEHADIRAN STAFF -->
 
 </div>
 
@@ -10027,5 +10024,8 @@ async function linkGoogleCurrentUser() {
 <!-- FUNGSI SIMPAN DAN MUAT REKOD FIREBASE -->
 <script src="./borang-tuntutan-firebase.js?v=2" defer></script>
 
+	<!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL -->
+
+<script src="./jadual-bertugas.js?v=1" defer></script>
 </body>
 </html>
