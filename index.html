@@ -1864,6 +1864,32 @@ Status: Menunggu rekod Firebase...
     GPS belum diaktifkan.
   </p>
 
+<!-- PAPARAN JARAK LIVE GPS DARI PEJABAT -->
+
+<div
+  id="geo-attendance-distance"
+  style="
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:12px;
+    padding:12px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+    color:#64748b;
+    background:#f1f5f9;
+    border:1px solid #e2e8f0;
+  "
+>
+  📍 Jarak dari pejabat: —
+</div>
+
+<!-- TAMAT PAPARAN JARAK LIVE GPS -->
+
 <button type="button"
           id="geo-attendance-button"
           class="btn btn-primary btn-sm"
@@ -4076,6 +4102,138 @@ function setGeoAttendanceStatus(message) {
 }
 
 
+// ==================================================
+// PAPARAN JARAK LIVE GPS DARI PEJABAT
+// ==================================================
+
+function setGeoAttendanceDistance(
+
+  distance = null,
+  accuracy = null,
+  timestamp = null
+
+) {
+
+  const el = document.getElementById(
+    'geo-attendance-distance'
+  );
+
+  if (!el) return;
+
+
+  // TIADA BACAAN GPS YANG SAH
+
+  if (
+
+    !Number.isFinite(distance) ||
+
+    !Number.isFinite(accuracy) ||
+
+    !Number.isFinite(timestamp) ||
+
+    distance < 0 ||
+
+    accuracy < 0 ||
+
+    Math.abs(Date.now() - timestamp) > 30000
+
+  ) {
+
+    el.textContent =
+      '📍 Jarak dari pejabat: —';
+
+    el.style.color = '#64748b';
+
+    el.style.background = '#f1f5f9';
+
+    el.style.borderColor = '#e2e8f0';
+
+    return;
+
+  }
+
+
+  // PAPAR JARAK DAN KETEPATAN GPS
+
+  el.textContent =
+
+    '📍 Jarak dari pejabat: ' +
+
+    Math.round(distance) +
+
+    ' meter (±' +
+
+    Math.ceil(accuracy) +
+
+    ' m)';
+
+
+  // KUNING - GPS BELUM CUKUP TEPAT
+
+  if (accuracy > GPS_MAX_ACCURACY) {
+
+    el.style.color = '#92400e';
+
+    el.style.background = '#fffbeb';
+
+    el.style.borderColor = '#fcd34d';
+
+  }
+
+
+  // HIJAU - DISAHKAN DALAM RADIUS PEJABAT
+
+  else if (
+
+    distance + accuracy <= OFFICE_RADIUS
+
+  ) {
+
+    el.style.color = '#166534';
+
+    el.style.background = '#ecfdf5';
+
+    el.style.borderColor = '#86efac';
+
+  }
+
+
+  // MERAH - DISAHKAN LUAR RADIUS PEJABAT
+
+  else if (
+
+    distance - accuracy > OFFICE_RADIUS
+
+  ) {
+
+    el.style.color = '#b91c1c';
+
+    el.style.background = '#fef2f2';
+
+    el.style.borderColor = '#fca5a5';
+
+  }
+
+
+  // KUNING - BERHAMPIRAN SEMPADAN PEJABAT
+
+  else {
+
+    el.style.color = '#92400e';
+
+    el.style.background = '#fffbeb';
+
+    el.style.borderColor = '#fcd34d';
+
+  }
+
+}
+
+// ==================================================
+// TAMAT PAPARAN JARAK LIVE GPS
+// ==================================================
+
+
 // KIRA JARAK GPS DALAM METER
 function distanceFromOffice(lat, lng) {
 
@@ -4152,8 +4310,14 @@ function stopGeoAttendance() {
   }
 
   setGeoAttendanceStatus(
-    'Pengesanan GPS tidak aktif.'
-  );
+  'Pengesanan GPS tidak aktif.'
+);
+
+
+// KOSONGKAN PAPARAN JARAK GPS
+
+setGeoAttendanceDistance();
+
 
 }
 
@@ -4296,12 +4460,26 @@ async function checkGeoAttendance(session) {
 
     const accuracy = position.coords.accuracy;
 
-    const distance = distanceFromOffice(
-      position.coords.latitude,
-      position.coords.longitude
-    );
+const distance = distanceFromOffice(
+  position.coords.latitude,
+  position.coords.longitude
+);
 
-    // TOLAK BACAAN GPS TIDAK TEPAT
+
+// KEMAS KINI PAPARAN JARAK LIVE GPS
+
+setGeoAttendanceDistance(
+
+  distance,
+
+  accuracy,
+
+  position.timestamp
+
+);
+
+
+// TOLAK BACAAN GPS TIDAK TEPAT
     if (
       !Number.isFinite(accuracy) ||
       accuracy > GPS_MAX_ACCURACY ||
@@ -4396,11 +4574,17 @@ async function checkGeoAttendance(session) {
 
   } catch (err) {
 
-    if (!validGeoSession(session)) return;
+  if (!validGeoSession(session)) return;
 
-    session.candidate = null;
+  session.candidate = null;
 
-    if (err.code === 1) {
+
+  // KOSONGKAN BACAAN JARAK APABILA BERLAKU RALAT
+
+  setGeoAttendanceDistance();
+
+
+  if (err.code === 1) {
 
       saveGeoPreference(session.uid, false);
 
@@ -4668,11 +4852,16 @@ document.addEventListener(
 
     } else {
 
-      setGeoAttendanceStatus(
-        'GPS dijeda kerana aplikasi berada di latar belakang.'
-      );
+  setGeoAttendanceStatus(
+    'GPS dijeda kerana aplikasi berada di latar belakang.'
+  );
 
-    }
+
+  // KOSONGKAN BACAAN JARAK LAMA
+
+  setGeoAttendanceDistance();
+
+}
 
   }
 );
