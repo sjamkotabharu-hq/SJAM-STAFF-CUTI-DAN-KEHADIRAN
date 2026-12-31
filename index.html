@@ -1852,6 +1852,80 @@ CLOCK OUT
 <!-- TAMAT BUTANG CLOCK OUT MANUAL STAFF -->
 
 
+<!-- ==========================================
+     BUTANG MULA BERTUGAS SELEPAS PILIH TIDAK
+     ========================================== -->
+
+<div
+  id="retry-clock-in-container"
+  style="
+    display:none;
+    margin-bottom:18px;
+  "
+>
+
+  <button
+    type="button"
+    id="btn-retry-clock-in"
+    class="btn btn-success btn-block"
+    onclick="retryGeoClockIn()"
+    style="
+      padding:15px 12px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:700;
+      min-height:52px;
+      background:#059669;
+      box-shadow:0 4px 12px rgba(5,150,105,0.30);
+    "
+  >
+
+    <i
+      data-lucide="log-in"
+      style="width:21px;height:21px;">
+    </i>
+
+    <span id="retry-clock-in-label">
+      MULA BERTUGAS / CLOCK IN
+    </span>
+
+  </button>
+
+  <p
+    id="retry-clock-in-message"
+    style="
+      font-size:12px;
+      color:#86efac;
+      text-align:center;
+      margin-top:10px;
+      line-height:1.6;
+    "
+  >
+
+    Anda telah memilih TIDAK BERTUGAS.
+    Tekan butang di atas sekiranya
+    anda ingin mula bertugas.
+
+  </p>
+
+  <p style="
+    font-size:11px;
+    color:#cbd5e1;
+    text-align:center;
+    margin-top:6px;
+    line-height:1.5;
+  ">
+
+    Pengesahan GPS dalam radius
+    30 meter masih diperlukan.
+
+  </p>
+
+</div>
+
+<!-- TAMAT BUTANG MULA BERTUGAS -->
+
+
 <!-- STATUS GPS DAN KEHADIRAN -->
 
 <div class="ad-footer">
@@ -5497,23 +5571,45 @@ function answerGeoClockIn(wantsDuty) {
   setGeoClockInPrompt(session, false);
 
 
-  setGeoAttendanceStatus(
+    setGeoAttendanceStatus(
 
-    'TIDAK BERTUGAS — Tiada rekod kehadiran baharu dibuat.'
+    'TIDAK BERTUGAS — ' +
+
+    'Tekan MULA BERTUGAS jika ingin Clock In.'
 
   );
 
 
+  // KEMAS KINI BUTANG HIJAU SERTA-MERTA
+
+  if (
+
+    attendanceDisplaySession &&
+
+    validAttendanceDisplaySession(
+      attendanceDisplaySession
+    )
+
+  ) {
+
+    renderAttendanceDisplay(
+      attendanceDisplaySession
+    );
+
+  }
+
+
   showToast(
 
-    'Pilihan disimpan. Tiada Clock In direkodkan.',
+    'Tiada Clock In direkodkan. ' +
+
+    'Anda boleh menekan MULA BERTUGAS kemudian.',
 
     'success'
 
   );
 
 }
-
 
 // SAMBUNGKAN BUTANG YA
 
@@ -5542,9 +5638,507 @@ document.getElementById(
 // ==================================================
 
 
+// ==================================================
+// MULA BERTUGAS SELEPAS STAFF MEMILIH TIDAK
+// KEKALKAN PENGESAHAN GPS DAN FIREBASE ASAL
+// ==================================================
+
+async function retryGeoClockIn() {
+
+  const session = geoAttendanceSession;
+
+  const display = attendanceDisplaySession;
+
+
+  // SEMAK SESI STAFF
+
+  if (
+
+    !session ||
+
+    !display ||
+
+    !validGeoSession(session) ||
+
+    !validAttendanceDisplaySession(display) ||
+
+    session.uid !== display.uid ||
+
+    currentUser?.role !== 'STAFF'
+
+  ) {
+
+    showToast(
+      'Sila aktifkan GPS dan semak sesi log masuk.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // ELAKKAN TEKANAN BERGANDA
+
+  if (session.retryClockInBusy) {
+
+    return;
+
+  }
+
+
+  // SEMAK PILIHAN TIDAK HARI INI
+
+  if (
+
+    session.clockInDeclinedDay !==
+      geoClockInMYT()
+
+  ) {
+
+    showToast(
+      'Sila tunggu pengesahan GPS automatik.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // SEMAK STATUS RESPON KES DAN CLOCK OUT
+
+  if (
+
+    session.caseRecord ||
+
+    session.caseEnding ||
+
+    session.clockInPrompt ||
+
+    session.clockInConsent ||
+
+    display.manualClockOutBusy
+
+  ) {
+
+    showToast(
+      'Sila selesaikan pengesahan kehadiran dahulu.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // SEMAK REKOD FIREBASE HARI INI DAN SEMALAM
+
+  const entries = [
+
+    display.records.today,
+
+    display.records.yesterday
+
+  ];
+
+
+  const confirmed = entries.every(entry =>
+
+    entry &&
+
+    entry.ready &&
+
+    !entry.cache &&
+
+    !entry.pending &&
+
+    !entry.error
+
+  );
+
+
+  if (
+
+    !confirmed ||
+
+    display.day !== geoClockInMYT()
+
+  ) {
+
+    showToast(
+      'Menunggu pengesahan Firebase.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // HALANG CLOCK IN BERGANDA
+
+  const activeShift = entries.some(entry => {
+
+    const data = entry?.data;
+
+    return Boolean(
+
+      data &&
+
+      data.user_id === session.uid &&
+
+      data.status === 'DALAM PROSES' &&
+
+      data.clock_out_at === null
+
+    );
+
+  });
+
+
+  if (activeShift) {
+
+    showToast(
+      'Anda masih mempunyai syif aktif.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // HALANG JIKA REKOD HARI INI SUDAH WUJUD
+
+  if (display.records.today?.data) {
+
+    showToast(
+      'Rekod kehadiran hari ini sudah wujud.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // ELAKKAN BERTINDIH DENGAN SEMAKAN GPS ASAL
+
+  if (session.busy) {
+
+    showToast(
+      'GPS sedang disemak. Sila tekan semula sebentar lagi.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  session.retryClockInBusy = true;
+
+  session.busy = true;
+
+  renderAttendanceDisplay(display);
+
+
+  try {
+
+    setGeoAttendanceStatus(
+      'Sedang menyemak lokasi untuk mula bertugas...'
+    );
+
+
+    // DAPATKAN BACAAN GPS TERKINI
+
+    const position = await new Promise(
+      (resolve, reject) => {
+
+        navigator.geolocation.getCurrentPosition(
+
+          resolve,
+
+          reject,
+
+          {
+
+            enableHighAccuracy: true,
+
+            maximumAge: 0,
+
+            timeout: 12000
+
+          }
+
+        );
+
+      }
+    );
+
+
+    // SEMAK SESI SELEPAS MENDAPAT GPS
+
+    if (
+
+      !validGeoSession(session) ||
+
+      !validAttendanceDisplaySession(display)
+
+    ) {
+
+      return;
+
+    }
+
+
+    const accuracy = position.coords.accuracy;
+
+    const distance = distanceFromOffice(
+
+      position.coords.latitude,
+
+      position.coords.longitude
+
+    );
+
+
+    // KEMAS KINI JARAK LIVE GPS ASAL
+
+    setGeoAttendanceDistance(
+
+      distance,
+
+      accuracy,
+
+      position.timestamp
+
+    );
+
+
+    // SEMAK KETEPATAN GPS
+
+    if (
+
+      !Number.isFinite(distance) ||
+
+      !Number.isFinite(accuracy) ||
+
+      !Number.isFinite(position.timestamp) ||
+
+      accuracy < 0 ||
+
+      accuracy > GPS_CLOCK_IN_MAX_ACCURACY ||
+
+      Math.abs(
+        Date.now() - position.timestamp
+      ) > 30000
+
+    ) {
+
+      setGeoAttendanceStatus(
+        'GPS belum cukup tepat. Sila cuba semula.'
+      );
+
+      showToast(
+        'GPS belum cukup tepat untuk Clock In.',
+        'warning'
+      );
+
+      return;
+
+    }
+
+
+    // WAJIB DALAM RADIUS PEJABAT
+
+    if (distance > OFFICE_RADIUS) {
+
+      setGeoAttendanceStatus(
+        'Anda berada di luar radius pejabat.'
+      );
+
+      showToast(
+
+        'Anda berada ' +
+
+        Math.round(distance) +
+
+        ' meter dari pejabat. ' +
+
+        'Sila masuk dalam radius 30 meter.',
+
+        'warning'
+
+      );
+
+      return;
+
+    }
+
+
+    // SEMAK SEMULA STATUS SELEPAS GPS
+
+    if (
+
+      display.day !== geoClockInMYT() ||
+
+      session.clockInDeclinedDay !==
+        geoClockInMYT() ||
+
+      display.records.today?.data ||
+
+      session.caseRecord ||
+
+      session.caseEnding ||
+
+      display.manualClockOutBusy
+
+    ) {
+
+      showToast(
+        'Status kehadiran telah berubah. Sila semak semula.',
+        'warning'
+      );
+
+      return;
+
+    }
+
+
+    // ==========================================
+    // RESET PILIHAN TIDAK BERTUGAS
+    // ==========================================
+
+    saveGeoClockInDecline(
+
+      session,
+
+      ''
+
+    );
+
+
+    // BATALKAN SEBARANG PERSETUJUAN LAMA
+
+    session.clockInConsent = null;
+
+
+    // RESET SEMAKAN GPS ASAL
+
+    session.processed = '';
+
+    session.candidate = null;
+
+    session.candidateAt = 0;
+
+    session.retryAfter = 0;
+
+
+    // JANGAN TERUS REKOD CLOCK IN
+    // BIARKAN SISTEM GPS ASAL MEMBUAT PENGESAHAN
+
+    setGeoAttendanceStatus(
+
+      'Lokasi diterima. ' +
+
+      'Sedang mengesahkan semula GPS...'
+
+    );
+
+
+    showToast(
+
+      'Sila tunggu popup pengesahan mula bertugas.',
+
+      'success'
+
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      'Ralat pengesahan semula Clock In:',
+      error
+    );
+
+
+    if (!validGeoSession(session)) {
+
+      return;
+
+    }
+
+
+    if (error.code === 1) {
+
+      setGeoAttendanceStatus(
+        'Akses GPS tidak dibenarkan.'
+      );
+
+      showToast(
+        'Sila benarkan akses lokasi telefon.',
+        'danger'
+      );
+
+    } else {
+
+      setGeoAttendanceStatus(
+        'Gagal mendapatkan lokasi GPS.'
+      );
+
+      showToast(
+        'Gagal mendapatkan GPS. Sila cuba semula.',
+        'warning'
+      );
+
+    }
+
+
+  } finally {
+
+    session.retryClockInBusy = false;
+
+    session.busy = false;
+
+
+    // KEMAS KINI PAPARAN BUTANG
+
+    if (validAttendanceDisplaySession(display)) {
+
+      renderAttendanceDisplay(display);
+
+    }
+
+
+    // JALANKAN SEMULA GPS AUTOMATIK ASAL
+
+    if (
+
+      validGeoSession(session) &&
+
+      !session.clockInDeclinedDay
+
+    ) {
+
+      checkGeoAttendance(session);
+
+    }
+
+  }
+
+}
+
+
+// ==================================================
+// TAMAT MULA BERTUGAS SELEPAS PILIH TIDAK
+// ==================================================
+
+
 // HENTIKAN PENGESANAN GPS
 function stopGeoAttendance() {
-
   // SEMBUNYIKAN MODAL DAN BUTANG RESPON KES
   // TANPA MEMADAM PILIHAN RESPON KES STAFF
 
@@ -5683,11 +6277,19 @@ function startGeoAttendance() {
   caseEnding: false,
 
 
-  // STATUS PENGESAHAN CLOCK IN
+    // STATUS PENGESAHAN CLOCK IN
 
   clockInPrompt: false,
 
   clockInConsent: null,
+
+
+  // KAWAL BUTANG MULA BERTUGAS
+
+  retryClockInBusy: false,
+
+
+  // KEKALKAN PILIHAN TIDAK BERTUGAS
 
   clockInDeclinedDay:
     readGeoClockInDecline(currentUser.id)
@@ -6779,8 +7381,160 @@ function renderAttendanceDisplay(session) {
   }
 
 
-  // ==================================================
+    // ==================================================
   // TAMAT KAWALAN BUTANG CLOCK OUT MANUAL
+  // ==================================================
+
+
+  // ==================================================
+  // KAWAL BUTANG MULA BERTUGAS
+  // SELEPAS STAFF MEMILIH TIDAK
+  // ==================================================
+
+  const retryContainer = document.getElementById(
+    'retry-clock-in-container'
+  );
+
+  const retryButton = document.getElementById(
+    'btn-retry-clock-in'
+  );
+
+  const retryLabel = document.getElementById(
+    'retry-clock-in-label'
+  );
+
+  const retryMessage = document.getElementById(
+    'retry-clock-in-message'
+  );
+
+
+  // SEMAK SESI GPS STAFF
+
+  const retryGps = geoAttendanceSession;
+
+
+  // SEMAK PILIHAN TIDAK BERTUGAS HARI INI
+
+  const declinedToday = Boolean(
+
+    retryGps &&
+
+    retryGps.uid === session.uid &&
+
+    retryGps.clockInDeclinedDay ===
+      geoClockInMYT()
+
+  );
+
+
+  // SEMAK SAMA ADA MASIH ADA SYIF AKTIF
+  // TERMASUK SYIF SEMALAM
+
+  const hasActiveShift = entries.some(entry => {
+
+    const data = entry?.data;
+
+    return Boolean(
+
+      data &&
+
+      data.user_id === session.uid &&
+
+      data.status === 'DALAM PROSES' &&
+
+      data.clock_out_at === null
+
+    );
+
+  });
+
+
+  // SYARAT PAPAR BUTANG HIJAU
+
+  const canRetryClockIn = Boolean(
+
+    allConfirmed &&
+
+    currentUser?.role === 'STAFF' &&
+
+    session.day === geoClockInMYT() &&
+
+    declinedToday &&
+
+    !todayRecord &&
+
+    !hasActiveShift &&
+
+    !retryGps?.caseRecord &&
+
+    !retryGps?.caseEnding &&
+
+    !retryGps?.clockInPrompt &&
+
+    !retryGps?.clockInConsent &&
+
+    !session.manualClockOutBusy
+
+  );
+
+
+  // PAPAR ATAU SEMBUNYIKAN BUTANG
+
+  if (retryContainer) {
+
+    retryContainer.style.display =
+      canRetryClockIn
+        ? 'block'
+        : 'none';
+
+  }
+
+
+  // KAWAL BUTANG
+
+  if (retryButton) {
+
+    retryButton.disabled =
+      !canRetryClockIn ||
+
+      Boolean(retryGps?.retryClockInBusy);
+
+  }
+
+
+  // PAPAR LABEL BUTANG
+
+  if (retryLabel) {
+
+    retryLabel.textContent =
+      retryGps?.retryClockInBusy
+
+        ? 'SEDANG MENYEMAK GPS...'
+
+        : 'MULA BERTUGAS / CLOCK IN';
+
+  }
+
+
+  // MAKLUMAN KEPADA STAFF
+
+  if (retryMessage) {
+
+    retryMessage.textContent =
+
+      retryGps?.retryClockInBusy
+
+        ? 'Sila tunggu pengesahan lokasi GPS.'
+
+        : 'Anda telah memilih TIDAK BERTUGAS. ' +
+          'Tekan butang di atas sekiranya ' +
+          'anda ingin mula bertugas.';
+
+  }
+
+
+  // ==================================================
+  // TAMAT KAWALAN BUTANG MULA BERTUGAS
   // ==================================================
 
 
