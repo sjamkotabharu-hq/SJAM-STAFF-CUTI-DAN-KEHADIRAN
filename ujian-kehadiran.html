@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#0f172a">
+
+<title>STAFF HRMS — Ujian Kehadiran GPS</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.header {
+  background: #1e3a8a;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+.header h2 {
+  margin: 0 0 8px;
+}
+
+.header p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 16px;
+}
+
+.test-banner {
+  padding: 14px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  color: #92400e;
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.clock-panel {
+  background: linear-gradient(
+    120deg,
+    #1e293b,
+    #0f172a
+  );
+  color: white;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 5px 15px #0002;
+}
+
+.clock {
+  font-size: 36px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+.timezone {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.time-card {
+  padding: 16px 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.in-card {
+  background: #163b30;
+  color: #86efac;
+}
+
+.out-card {
+  background: #49272b;
+  color: #fca5a5;
+}
+
+.time-label {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.time-value {
+  color: white;
+  font-size: clamp(17px, 5vw, 26px);
+  font-weight: bold;
+  margin: 12px 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  font-size: 11px;
+}
+
+.duration {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+  font-size: 13px;
+}
+
+.status-area {
+  border-top: 1px solid #ffffff25;
+  padding-top: 15px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.green-text {
+  color: #86efac;
+}
+
+.yellow-text {
+  color: #fbbf24;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 16px;
+  box-shadow: 0 3px 10px #0001;
+}
+
+.card h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+button, .back-link {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.green {
+  background: #059669;
+}
+
+.red {
+  background: #dc2626;
+}
+
+.blue {
+  background: #2563eb;
+}
+
+.orange {
+  background: #b45309;
+}
+
+.grey {
+  background: #475569;
+}
+
+.info {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#caseStatus {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+#testLog {
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.log-entry {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 9px 0;
+}
+
+dialog {
+  width: calc(100% - 32px);
+  max-width: 430px;
+  border: none;
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  color: #0f172a;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+dialog::backdrop {
+  background: #0f172acc;
+}
+
+dialog h3 {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+dialog p {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.7;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.small {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="header">
+
+  <h2>STAFF HRMS</h2>
+
+  <p>SJAM Hotspot Kota Bharu</p>
+
+</header>
+
+<main class="container">
+
+  <div class="test-banner">
+
+    ⚠️ MOD UJIAN KEHADIRAN<br>
+
+    TANPA LOGIN • TANPA REKOD FIREBASE
+
+  </div>
+
+  <div class="clock-panel">
+
+    <div id="liveClock" class="clock">
+      00:00:00
+    </div>
+
+    <div id="liveDate" class="date"></div>
+
+    <div class="timezone">
+      Zon Waktu Asia/Kuala_Lumpur (MYT)
+    </div>
+
+    <div class="grid">
+
+      <div class="time-card in-card">
+
+        <div class="time-label">
+          🟢 CLOCK IN
+        </div>
+
+        <div id="clockInTime" class="time-value">
+          --:--:--
+        </div>
+
+        <div class="caption">
+          Waktu Masuk
+        </div>
+
+      </div>
+
+      <div class="time-card out-card">
+
+        <div class="time-label">
+          🔴 CLOCK OUT
+        </div>
+
+        <div id="clockOutTime" class="time-value">
+          --:--:--
+        </div>
+
+        <div class="caption">
+          Waktu Keluar
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="duration">
+
+      <span>Jumlah Kehadiran</span>
+
+      <strong id="duration">
+        0 jam 0 minit 0 saat
+      </strong>
+
+    </div>
+
+    <div class="status-area">
+
+      <div class="green-text">
+        📍 GPS Automatik — Radius 30 meter
+      </div>
+
+      <div id="attendanceStatus"
+           class="yellow-text"
+           aria-live="polite">
+
+        Status: Belum Clock In
+
+      </div>
+
+      <div id="outMethod"></div>
+
+      <div id="recordDate"></div>
+
+    </div>
+
+    <button
+      type="button"
+      id="manualOut"
+      class="red"
+      hidden
+    >
+
+      TAMAT TUGAS / CLOCK OUT MANUAL
+
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h3>📍 KEHADIRAN AUTOMATIK GPS</h3>
+
+    <div id="gpsStatus"
+         class="info"
+         aria-live="polite">
+
+      GPS belum diaktifkan.
+
+    </div>
+
+    <div id="distanceDisplay" class="info">
+
+      Jarak dari pejabat: —
+
+    </div>
+
+    <div id="accuracyDisplay" class="info">
+
+      Ketepatan GPS: —
+
+    </div>
+
+    <div id="zoneDisplay" class="info">
+
+      Zon GPS: Belum disahkan
+
+    </div>
+
+    <div id="caseStatus" class="info" hidden>
+
+      🚑 SEDANG RESPON KES<br>
+
+      Anda masih bertugas.<br>
+
+      Tempoh kehadiran terus dikira.
+
+    </div>
+
+    <button
+      type="button"
+      id="answerCase"
+      class="orange"
+      hidden
+    >
+
+      JAWAB PENGESAHAN RESPON KES
+
+    </button>
+
+    <button
+      type="button"
+      id="startGps"
+      class="green"
+    >
+
+      AKTIFKAN GPS SEBENAR
+
+    </button>
+
+    <button
+      type="button"
+      id="stopGps"
+      class="red"
+    >
+
+      HENTIKAN GPS
+
+    </button>
+
+    <p class="small">
+
+      GPS website memerlukan halaman ini dibuka.
+      Ujian ini tidak merekodkan kehadiran Firebase.
+
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h3>🧪 SIMULASI UJIAN GPS</h3>
+
+    <p class="small">
+
+      Gunakan butang ini untuk menguji sistem
+      tanpa perlu berjalan keluar pejabat.
+      Simulasi menggantikan bacaan GPS sebenar
+      sepanjang ujian.
+
+    </p>
+
+    <button
+      type="button"
+      id="simulateInside"
+      class="green"
+    >
+
+      SIMULASI MASUK PEJABAT — 10 METER
+
+    </button>
+
+    <button
+      type="button"
+      id="simulateOutside"
+      class="orange"
+    >
+
+      SIMULASI KELUAR PEJABAT — 80 METER
+
+    </button>
+
+    <button
+      type="button"
+      id="simulateWeak"
+      class="grey"
+    >
+
+      SIMULASI GPS TIDAK TEPAT
+
+    </button>
+
+    <button
+      type="button"
+      id="resetTest"
+      class="red"
+    >
+
+      RESET SEMUA UJIAN
+
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h3>📋 LOG AKTIVITI UJIAN</h3>
+
+    <div id="testLog"></div>
+
+    <p class="small">
+
+      Semua maklumat ujian berada dalam memori
+      halaman ini sahaja. Muat semula halaman
+      untuk memadamkan sesi ujian.
+
+    </p>
+
+  </div>
+
+  <a href="./index.html" class="back-link blue">
+
+    KEMBALI KE STAFF HRMS
+
+  </a>
+
+</main>
+
+<!-- POPUP CLOCK IN -->
+
+<dialog id="clockInDialog">
+
+  <div style="font-size:48px;">📍</div>
+
+  <h3>ADAKAH ANDA BERTUGAS HARI INI?</h3>
+
+  <p>
+
+    Anda berada dalam radius 30 meter
+    dari pejabat SJAM Hotspot.
+
+  </p>
+
+  <button type="button"
+          id="clockInYes"
+          class="green">
+
+    YA — MULA BERTUGAS
+
+  </button>
+
+  <button type="button"
+          id="clockInNo"
+          class="red">
+
+    TIDAK — TIDAK BERTUGAS
+
+  </button>
+
+  <p>Mod ujian tanpa Firebase.</p>
+
+</dialog>
+
+<!-- POPUP RESPON KES -->
+
+<dialog id="caseDialog">
+
+  <div style="font-size:48px;">🚑</div>
+
+  <h3>ADAKAH ANDA KELUAR RESPON KES?</h3>
+
+  <p>
+
+    GPS mengesan anda berada di luar
+    radius 30 meter dari pejabat.
+
+  </p>
+
+  <button type="button"
+          id="caseYes"
+          class="green">
+
+    YA — SAYA MASIH BERTUGAS
+
+  </button>
+
+  <button type="button"
+          id="caseNo"
+          class="red">
+
+    TIDAK — SAYA TAMAT TUGAS
+
+  </button>
+
+  <button type="button"
+          id="caseLater"
+          class="orange">
+
+    NANTI — INGATKAN 5 MINIT LAGI
+
+  </button>
+
+  <p>
+
+    Jawab apabila selamat.
+    Kehadiran kekal aktif sehingga
+    anda mengesahkan tamat tugas.
+
+  </p>
+
+</dialog>
+
+<!-- POPUP PENGESAHAN CLOCK OUT -->
+
+<dialog id="outDialog">
+
+  <div style="font-size:48px;">⏰</div>
+
+  <h3 id="outTitle">
+
+    PENGESAHAN CLOCK OUT
+
+  </h3>
+
+  <p id="outSummary"></p>
+
+  <p>
+
+    Adakah anda pasti sudah tamat bertugas?
+
+  </p>
+
+  <button type="button"
+          id="confirmOut"
+          class="red">
+
+    YA — TAMAT TUGAS
+
+  </button>
+
+  <button type="button"
+          id="cancelOut"
+          class="grey">
+
+    BATAL
+
+  </button>
+
+</dialog>
+
+<script>
+
+'use strict';
+
+// =========================================
+// MOD UJIAN SAHAJA
+// TIADA FIREBASE, LOGIN ATAU REKOD SEBENAR
+// =========================================
+
+const OFFICE_LAT = 6.0306875;
+const OFFICE_LNG = 102.2409375;
+
+const OFFICE_RADIUS = 30;
+
+const GPS_MAX_ACCURACY = 15;
+
+const GPS_CLOCK_IN_MAX_ACCURACY = 25;
+
+const GPS_INTERVAL = 15000;
+
+const REMINDER_TIME = 5 * 60 * 1000;
+
+const MAX_SHIFT = 24 * 60 * 60 * 1000;
+
+const $ = id => document.getElementById(id);
+
+let clockIn = null;
+let clockOut = null;
+let clockOutMethod = '';
+
+let gpsActive = false;
+let gpsTimer = null;
+let gpsGeneration = 0;
+let gpsBusy = false;
+
+let sourceMode = 'NONE';
+
+let confirmedZone = '';
+let candidateZone = '';
+let candidateAt = 0;
+let lastFix = 0;
+
+let responding = false;
+let pendingCase = false;
+let reminderAt = 0;
+
+let declined = false;
+let consentAt = 0;
+
+let pendingOutMethod = '';
+let pendingOutShift = null;
+
+let simulationTimer = null;
+let simulatedPosition = null;
+
+// =========================================
+// MASA MALAYSIA
+// =========================================
+
+function timeMYT(value) {
+
+  if (value === null) return '--:--:--';
+
+  return new Date(value).toLocaleTimeString(
+    'en-GB',
+    {
+      timeZone: 'Asia/Kuala_Lumpur',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }
+  );
+
+}
+
+function dateMYT(value) {
+
+  return new Date(value).toLocaleDateString(
+    'ms-MY',
+    {
+      timeZone: 'Asia/Kuala_Lumpur',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }
+  );
+
+}
+
+function getDuration() {
+
+  if (clockIn === null) {
+
+    return '0 jam 0 minit 0 saat';
+
+  }
+
+  const end = clockOut ?? Date.now();
+
+  const seconds = Math.max(
+    0,
+    Math.floor((end - clockIn) / 1000)
+  );
+
+  const hours = Math.floor(seconds / 3600);
+
+  const minutes = Math.floor(
+    (seconds % 3600) / 60
+  );
+
+  return hours + ' jam ' +
+         minutes + ' minit ' +
+         seconds % 60 + ' saat';
+
+}
+
+function activeShift() {
+
+  return clockIn !== null &&
+         clockOut === null;
+
+}
+
+function validShift() {
+
+  if (!activeShift()) return false;
+
+  const age = Date.now() - clockIn;
+
+  return age >= 0 && age < MAX_SHIFT;
+
+}
+
+// =========================================
+// LOG UJIAN
+// =========================================
+
+function addLog(message) {
+
+  const item = document.createElement('div');
+
+  item.className = 'log-entry';
+
+  item.textContent =
+    timeMYT(Date.now()) + ' — ' + message;
+
+  $('testLog').prepend(item);
+
+  while ($('testLog').children.length > 100) {
+
+    $('testLog').lastElementChild.remove();
+
+  }
+
+}
+
+// =========================================
+// PENGURUSAN POPUP
+// =========================================
+
+function closeDialog(id) {
+
+  if ($(id).open) $(id).close();
+
+}
+
+function closeAllDialogs() {
+
+  closeDialog('clockInDialog');
+  closeDialog('caseDialog');
+  closeDialog('outDialog');
+
+}
+
+function showDialog(id) {
+
+  if (document.visibilityState !== 'visible') {
+    return;
+  }
+
+  if (!$(id).open) {
+    $(id).showModal();
+  }
+
+}
+
+// =========================================
+// PAPARAN DASHBOARD
+// =========================================
+
+function render() {
+
+  const now = Date.now();
+
+  $('liveClock').textContent = timeMYT(now);
+
+  $('liveDate').textContent = dateMYT(now);
+
+  $('clockInTime').textContent =
+    timeMYT(clockIn);
+
+  $('clockOutTime').textContent =
+    timeMYT(clockOut);
+
+  $('duration').textContent = getDuration();
+
+  $('manualOut').hidden = !activeShift();
+
+  $('manualOut').disabled = !validShift();
+
+  $('caseStatus').hidden =
+    !responding || !activeShift();
+
+  $('answerCase').hidden =
+    !pendingCase || !validShift();
+
+  $('recordDate').textContent =
+    'Tarikh Rekod: ' + dateMYT(clockIn ?? now);
+
+  $('outMethod').textContent =
+    clockOutMethod
+      ? 'Kaedah Clock Out: ' + clockOutMethod
+      : '';
+
+  $('startGps').disabled =
+    gpsActive || clockOut !== null;
+
+  $('stopGps').disabled =
+    sourceMode === 'NONE';
+
+  $('simulateInside').disabled =
+    clockOut !== null;
+
+  $('simulateOutside').disabled =
+    clockOut !== null;
+
+  $('simulateWeak').disabled =
+    clockOut !== null;
+
+  let status = 'Belum Clock In';
+
+  let color = '#fbbf24';
+
+  if (clockOut !== null) {
+
+    status = 'Kehadiran Lengkap — UJIAN';
+
+    color = '#86efac';
+
+  } else if (activeShift() && !validShift()) {
+
+    status = 'Rekod perlu semakan ADMIN';
+
+  } else if (responding) {
+
+    status = '🚑 Sedang Respon Kes';
+
+  } else if (pendingCase) {
+
+    status = 'Menunggu Pengesahan Respon Kes';
+
+  } else if (activeShift()) {
+
+    status = 'Sedang Bertugas';
+
+    color = '#86efac';
+
+  } else if (consentAt) {
+
+    status = 'Sedang mengesahkan semula GPS';
+
+  } else if (declined) {
+
+    status = 'Tidak Bertugas';
+
+  }
+
+  $('attendanceStatus').textContent =
+    'Status: ' + status;
+
+  $('attendanceStatus').style.color = color;
+
+  if (reminderAt && pendingCase) {
+
+    const remaining = Math.max(
+      0,
+      Math.ceil((reminderAt - now) / 1000)
+    );
+
+    $('answerCase').textContent =
+      'JAWAB RESPON KES — ' +
+      Math.floor(remaining / 60) + ':' +
+      String(remaining % 60).padStart(2, '0');
+
+  } else {
+
+    $('answerCase').textContent =
+      'JAWAB PENGESAHAN RESPON KES';
+
+  }
+
+}
+
+// =========================================
+// FUNGSI GPS
+// =========================================
+
+function distanceFromOffice(lat, lng) {
+
+  const R = 6371000;
+
+  const rad = value =>
+    value * Math.PI / 180;
+
+  const dLat = rad(lat - OFFICE_LAT);
+
+  const dLng = rad(lng - OFFICE_LNG);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(OFFICE_LAT)) *
+    Math.cos(rad(lat)) *
+    Math.sin(dLng / 2) ** 2;
+
+  return R * 2 * Math.atan2(
+    Math.sqrt(a),
+    Math.sqrt(Math.max(0, 1 - a))
+  );
+
+}
+
+function clearCandidate() {
+
+  candidateZone = '';
+
+  candidateAt = 0;
+
+}
+
+function clearCase() {
+
+  responding = false;
+
+  pendingCase = false;
+
+  reminderAt = 0;
+
+  closeDialog('caseDialog');
+
+  if (pendingOutMethod === 'GPS') {
+
+    closeDialog('outDialog');
+
+    pendingOutMethod = '';
+
+    pendingOutShift = null;
+
+  }
+
+}
+
+function stopMonitoring() {
+
+  gpsGeneration++;
+
+  gpsActive = false;
+
+  gpsBusy = false;
+
+  clearInterval(gpsTimer);
+
+  clearTimeout(simulationTimer);
+
+  gpsTimer = null;
+
+  simulationTimer = null;
+
+  sourceMode = 'NONE';
+
+  simulatedPosition = null;
+
+  consentAt = 0;
+
+  lastFix = 0;
+
+  confirmedZone = '';
+
+  clearCandidate();
+
+  closeDialog('clockInDialog');
+
+  $('distanceDisplay').textContent =
+    'Jarak dari pejabat: —';
+
+  $('accuracyDisplay').textContent =
+    'Ketepatan GPS: —';
+
+  $('zoneDisplay').textContent =
+    'Zon GPS: Belum disahkan';
+
+}
+
+// =========================================
+// PENGESAHAN ZON GPS
+// =========================================
+
+function processReading(
+  distance,
+  accuracy,
+  timestamp,
+  simulation = false
+) {
+
+  if (clockOut !== null) return;
+
+  if (document.visibilityState !== 'visible') {
+    return;
+  }
+
+  if (
+    !Number.isFinite(distance) ||
+    !Number.isFinite(accuracy) ||
+    !Number.isFinite(timestamp) ||
+    distance < 0 ||
+    accuracy < 0 ||
+    timestamp <= lastFix ||
+    Math.abs(Date.now() - timestamp) > 30000
+  ) {
+
+    clearCandidate();
+
+    return;
+
+  }
+
+  lastFix = timestamp;
+
+  $('distanceDisplay').textContent =
+    '📍 Jarak dari pejabat: ' +
+    Math.round(distance) + ' meter';
+
+  $('accuracyDisplay').textContent =
+    'Ketepatan GPS: ±' +
+    Math.ceil(accuracy) + ' meter';
+
+  let zone = '';
+
+  if (
+    distance <= OFFICE_RADIUS &&
+    accuracy <= GPS_CLOCK_IN_MAX_ACCURACY
+  ) {
+
+    zone = 'INSIDE';
+
+  } else if (
+    accuracy <= GPS_MAX_ACCURACY &&
+    distance - accuracy > OFFICE_RADIUS
+  ) {
+
+    zone = 'OUTSIDE';
+
+  }
+
+  if (!zone) {
+
+    clearCandidate();
+
+    $('gpsStatus').textContent =
+      'Bacaan GPS belum cukup tepat atau ' +
+      'berhampiran sempadan pejabat.';
+
+    $('zoneDisplay').textContent =
+      'Zon GPS: Menunggu pengesahan';
+
+    return;
+
+  }
+
+  if (consentAt && timestamp < consentAt) {
+
+    clearCandidate();
+
+    return;
+
+  }
+
+  if (!simulation) {
+
+    if (
+      candidateZone !== zone ||
+      timestamp - candidateAt > 45000
+    ) {
+
+      candidateZone = zone;
+
+      candidateAt = timestamp;
+
+      $('gpsStatus').textContent =
+        'Bacaan pertama diterima. ' +
+        'Menunggu bacaan kedua...';
+
+      return;
+
+    }
+
+    if (timestamp - candidateAt < 10000) {
+
+      return;
+
+    }
+
+    candidateAt = timestamp;
+
+  }
+
+  confirmedZone = zone;
+
+  if (zone === 'INSIDE') {
+
+    handleInside();
+
+  } else {
+
+    handleOutside();
+
+  }
+
+  render();
+
+}
+
+// =========================================
+// DALAM RADIUS PEJABAT
+// =========================================
+
+function handleInside() {
+
+  $('zoneDisplay').textContent =
+    '🟢 DALAM RADIUS 30 METER';
+
+  $('gpsStatus').textContent =
+    'Kedudukan dalam pejabat disahkan.';
+
+  if (responding || pendingCase) {
+
+    clearCase();
+
+    addLog(
+      'Kembali ke pejabat. Status respon kes ditamatkan.'
+    );
+
+  }
+
+  if (activeShift()) return;
+
+  if (declined) return;
+
+  if (consentAt) {
+
+    if (Date.now() - consentAt <= 90000) {
+
+      clockIn = Date.now();
+
+      consentAt = 0;
+
+      closeDialog('clockInDialog');
+
+      addLog('CLOCK IN UJIAN BERJAYA.');
+
+      $('gpsStatus').textContent =
+        'Clock In berjaya. Tiada rekod Firebase.';
+
+      return;
+
+    }
+
+    consentAt = 0;
+
+  }
+
+  if (!$('outDialog').open) {
+
+    showDialog('clockInDialog');
+
+  }
+
+}
+
+// =========================================
+// LUAR RADIUS PEJABAT
+// =========================================
+
+function handleOutside() {
+
+  confirmedZone = 'OUTSIDE';
+
+  declined = false;
+
+  consentAt = 0;
+
+  closeDialog('clockInDialog');
+
+  $('zoneDisplay').textContent =
+    '🔴 LUAR RADIUS 30 METER';
+
+  $('gpsStatus').textContent =
+    'Kedudukan di luar pejabat disahkan.';
+
+  if (!validShift()) return;
+
+  if (responding) {
+
+    $('gpsStatus').textContent =
+      'Sedang respon kes. Kehadiran diteruskan.';
+
+    return;
+
+  }
+
+  if (!pendingCase) {
+
+    pendingCase = true;
+
+    addLog(
+      'Keluar radius 30 meter. ' +
+      'Menunggu pengesahan respon kes.'
+    );
+
+  }
+
+  if (
+    !reminderAt &&
+    !$('outDialog').open
+  ) {
+
+    showDialog('caseDialog');
+
+  }
+
+}
+
+// =========================================
+// GPS SEBENAR TELEFON
+// =========================================
+
+function requestGps() {
+
+  if (
+    !gpsActive ||
+    gpsBusy ||
+    document.visibilityState !== 'visible'
+  ) return;
+
+  const generation = gpsGeneration;
+
+  gpsBusy = true;
+
+  navigator.geolocation.getCurrentPosition(
+
+    position => {
+
+      if (
+        generation !== gpsGeneration ||
+        !gpsActive
+      ) return;
+
+      gpsBusy = false;
+
+      const distance = distanceFromOffice(
+        position.coords.latitude,
+        position.coords.longitude
+      );
+
+      processReading(
+        distance,
+        position.coords.accuracy,
+        position.timestamp
+      );
+
+    },
+
+    error => {
+
+      if (generation !== gpsGeneration) return;
+
+      gpsBusy = false;
+
+      clearCandidate();
+
+      if (error.code === 1) {
+
+        stopMonitoring();
+
+        $('gpsStatus').textContent =
+          'Kebenaran lokasi ditolak. ' +
+          'Benarkan lokasi dalam tetapan browser.';
+
+      } else {
+
+        $('gpsStatus').textContent =
+          'GPS belum tersedia. ' +
+          'Sistem akan cuba semula.';
+
+      }
+
+      render();
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 12000
+    }
+
+  );
+
+}
+
+$('startGps').onclick = () => {
+
+  if (clockOut !== null) return;
+
+  if (
+    !navigator.geolocation ||
+    !window.isSecureContext
+  ) {
+
+    alert('GPS memerlukan sambungan HTTPS.');
+
+    return;
+
+  }
+
+  stopMonitoring();
+
+  sourceMode = 'REAL';
+
+  gpsActive = true;
+
+  $('gpsStatus').textContent =
+    'Mencari isyarat GPS sebenar...';
+
+  addLog('GPS sebenar diaktifkan.');
+
+  gpsTimer = setInterval(
+    requestGps,
+    GPS_INTERVAL
+  );
+
+  requestGps();
+
+  render();
+
+};
+
+$('stopGps').onclick = () => {
+
+  stopMonitoring();
+
+  $('gpsStatus').textContent =
+    'GPS dihentikan. Syif ujian tidak ditamatkan.';
+
+  addLog('GPS dihentikan secara manual.');
+
+  render();
+
+};
+
+// =========================================
+// SIMULASI GPS UNTUK UJIAN SAHAJA
+// =========================================
+
+function simulate(distance, accuracy) {
+
+  if (clockOut !== null) return;
+
+  stopMonitoring();
+
+  sourceMode = 'SIMULATION';
+
+  simulatedPosition = {
+    distance,
+    accuracy
+  };
+
+  addLog(
+    'Simulasi jarak ' + distance +
+    ' meter, ketepatan ±' + accuracy + ' meter.'
+  );
+
+  processReading(
+    distance,
+    accuracy,
+    Date.now(),
+    true
+  );
+
+  render();
+
+}
+
+$('simulateInside').onclick = () => {
+
+  simulate(10, 5);
+
+};
+
+$('simulateOutside').onclick = () => {
+
+  simulate(80, 5);
+
+};
+
+$('simulateWeak').onclick = () => {
+
+  simulate(80, 60);
+
+};
+
+// =========================================
+// JAWAPAN CLOCK IN
+// =========================================
+
+$('clockInYes').onclick = () => {
+
+  if (
+    activeShift() ||
+    clockOut !== null ||
+    confirmedZone !== 'INSIDE'
+  ) return;
+
+  closeDialog('clockInDialog');
+
+  declined = false;
+
+  consentAt = Date.now();
+
+  clearCandidate();
+
+  addLog('Pengesahan mula bertugas diterima.');
+
+  $('gpsStatus').textContent =
+    'Mengesahkan semula kedudukan GPS...';
+
+  if (
+    sourceMode === 'SIMULATION' &&
+    simulatedPosition
+  ) {
+
+    const generation = gpsGeneration;
+
+    simulationTimer = setTimeout(() => {
+
+      if (
+        generation !== gpsGeneration ||
+        !consentAt ||
+        !simulatedPosition
+      ) return;
+
+      processReading(
+        simulatedPosition.distance,
+        simulatedPosition.accuracy,
+        Date.now(),
+        true
+      );
+
+    }, 1000);
+
+  } else {
+
+    requestGps();
+
+  }
+
+  render();
+
+};
+
+$('clockInNo').onclick = () => {
+
+  declined = true;
+
+  consentAt = 0;
+
+  closeDialog('clockInDialog');
+
+  addLog(
+    'Tidak bertugas. Clock In tidak dibuat.'
+  );
+
+  render();
+
+};
+
+// =========================================
+// JAWAPAN RESPON KES
+// =========================================
+
+$('caseYes').onclick = () => {
+
+  if (!validShift() || !pendingCase) return;
+
+  responding = true;
+
+  pendingCase = false;
+
+  reminderAt = 0;
+
+  closeDialog('caseDialog');
+
+  addLog(
+    'YA — Sedang respon kes. Kehadiran diteruskan.'
+  );
+
+  $('gpsStatus').textContent =
+    'Sedang respon kes. Anda masih bertugas.';
+
+  render();
+
+};
+
+$('caseNo').onclick = () => {
+
+  if (!validShift() || !pendingCase) return;
+
+  openClockOut('GPS');
+
+};
+
+$('caseLater').onclick = () => {
+
+  if (!validShift() || !pendingCase) return;
+
+  reminderAt = Date.now() + REMINDER_TIME;
+
+  closeDialog('caseDialog');
+
+  addLog(
+    'NANTI — Peringatan dijadualkan selepas 5 minit.'
+  );
+
+  render();
+
+};
+
+$('answerCase').onclick = () => {
+
+  if (!validShift() || !pendingCase) return;
+
+  reminderAt = 0;
+
+  showDialog('caseDialog');
+
+};
+
+// =========================================
+// CLOCK OUT MANUAL DAN GPS
+// =========================================
+
+function openClockOut(method) {
+
+  if (!validShift()) {
+
+    alert('Tiada syif ujian aktif yang sah.');
+
+    return;
+
+  }
+
+  if (method === 'GPS' && !pendingCase) {
+
+    return;
+
+  }
+
+  if ($('outDialog').open) return;
+
+  closeDialog('caseDialog');
+
+  pendingOutMethod = method;
+
+  pendingOutShift = clockIn;
+
+  $('outTitle').textContent =
+    method === 'MANUAL'
+      ? 'PENGESAHAN CLOCK OUT MANUAL'
+      : 'PENGESAHAN CLOCK OUT GPS';
+
+  $('outSummary').textContent =
+    'Clock In: ' + timeMYT(clockIn) +
+    ' | Waktu semasa: ' + timeMYT(Date.now()) +
+    ' | Jumlah: ' + getDuration();
+
+  showDialog('outDialog');
+
+}
+
+$('manualOut').onclick = () => {
+
+  openClockOut('MANUAL');
+
+};
+
+$('confirmOut').onclick = () => {
+
+  if (
+    !validShift() ||
+    pendingOutShift !== clockIn ||
+    !['GPS', 'MANUAL'].includes(pendingOutMethod)
+  ) {
+
+    closeDialog('outDialog');
+
+    return;
+
+  }
+
+  if (
+    pendingOutMethod === 'GPS' &&
+    !pendingCase
+  ) {
+
+    closeDialog('outDialog');
+
+    return;
+
+  }
+
+  if (Date.now() <= clockIn) {
+
+    alert('Sila tunggu sebentar sebelum Clock Out.');
+
+    return;
+
+  }
+
+  clockOutMethod = pendingOutMethod;
+
+  clockOut = Date.now();
+
+  pendingOutMethod = '';
+
+  pendingOutShift = null;
+
+  closeAllDialogs();
+
+  clearCase();
+
+  stopMonitoring();
+
+  $('gpsStatus').textContent =
+    'CLOCK OUT BERJAYA — GPS dihentikan.';
+
+  addLog(
+    'CLOCK OUT ' + clockOutMethod +
+    ' BERJAYA. Tempoh: ' + getDuration()
+  );
+
+  render();
+
+  alert(
+    'CLOCK OUT UJIAN BERJAYA!\n\n' +
+    'Kaedah: ' + clockOutMethod + '\n' +
+    'Waktu masuk: ' + timeMYT(clockIn) + '\n' +
+    'Waktu keluar: ' + timeMYT(clockOut) + '\n' +
+    'Jumlah: ' + getDuration() + '\n\n' +
+    'Tiada rekod Firebase dibuat.'
+  );
+
+};
+
+function cancelClockOut() {
+
+  const wasGps = pendingOutMethod === 'GPS';
+
+  pendingOutMethod = '';
+
+  pendingOutShift = null;
+
+  closeDialog('outDialog');
+
+  if (wasGps && pendingCase && validShift()) {
+
+    showDialog('caseDialog');
+
+  }
+
+  addLog('Pengesahan Clock Out dibatalkan.');
+
+  render();
+
+}
+
+$('cancelOut').onclick = cancelClockOut;
+
+// =========================================
+// KAWALAN BUTANG BACK TELEFON
+// =========================================
+
+$('outDialog').addEventListener(
+  'cancel',
+  event => {
+
+    event.preventDefault();
+
+    cancelClockOut();
+
+  }
+);
+
+$('caseDialog').addEventListener(
+  'cancel',
+  event => {
+
+    event.preventDefault();
+
+    $('caseLater').click();
+
+  }
+);
+
+$('clockInDialog').addEventListener(
+  'cancel',
+  event => {
+
+    event.preventDefault();
+
+    closeDialog('clockInDialog');
+
+    addLog('Popup Clock In ditutup.');
+
+  }
+);
+
+// =========================================
+// RESET UJIAN
+// =========================================
+
+$('resetTest').onclick = () => {
+
+  if (!confirm(
+    'Reset semua data ujian tempatan?'
+  )) return;
+
+  stopMonitoring();
+
+  closeAllDialogs();
+
+  clockIn = null;
+
+  clockOut = null;
+
+  clockOutMethod = '';
+
+  pendingOutMethod = '';
+
+  pendingOutShift = null;
+
+  responding = false;
+
+  pendingCase = false;
+
+  reminderAt = 0;
+
+  consentAt = 0;
+
+  declined = false;
+
+  $('testLog').replaceChildren();
+
+  $('gpsStatus').textContent =
+    'Ujian telah direset.';
+
+  addLog('Sesi ujian baharu dimulakan.');
+
+  render();
+
+};
+
+// =========================================
+// PERINGATAN RESPON KES
+// =========================================
+
+function tick() {
+
+  if (activeShift() && !validShift()) {
+
+    closeAllDialogs();
+
+    if (sourceMode !== 'NONE') {
+
+      stopMonitoring();
+
+      addLog('Syif memerlukan semakan ADMIN.');
+
+    }
+
+  }
+
+  if (consentAt && Date.now() - consentAt > 90000) {
+
+    consentAt = 0;
+
+    clearCandidate();
+
+    addLog('Pengesahan Clock In telah tamat.');
+
+    if (
+      sourceMode === 'SIMULATION' &&
+      confirmedZone === 'INSIDE'
+    ) {
+
+      showDialog('clockInDialog');
+
+    }
+
+  }
+
+  if (
+    pendingCase &&
+    reminderAt &&
+    Date.now() >= reminderAt &&
+    validShift() &&
+    document.visibilityState === 'visible' &&
+    !$('outDialog').open
+  ) {
+
+    reminderAt = 0;
+
+    addLog('Peringatan respon kes dipaparkan.');
+
+    showDialog('caseDialog');
+
+  }
+
+  render();
+
+}
+
+// =========================================
+// WEBSITE DIBUKA SEMULA
+// =========================================
+
+document.addEventListener(
+  'visibilitychange',
+  () => {
+
+    if (document.visibilityState === 'hidden') {
+
+      clearCandidate();
+
+      consentAt = 0;
+
+      closeDialog('clockInDialog');
+
+      if (gpsActive) {
+
+        gpsGeneration++;
+
+        gpsBusy = false;
+
+        $('gpsStatus').textContent =
+          'GPS website dijeda di latar belakang.';
+
+      }
+
+    } else {
+
+      if (gpsActive) {
+
+        requestGps();
+
+      }
+
+      if (
+        sourceMode === 'SIMULATION' &&
+        confirmedZone === 'INSIDE' &&
+        !activeShift() &&
+        clockOut === null &&
+        !declined
+      ) {
+
+        showDialog('clockInDialog');
+
+      }
+
+      tick();
+
+    }
+
+  }
+);
+
+// =========================================
+// MULAKAN PAPARAN
+// =========================================
+
+addLog('Mod ujian aktif tanpa Firebase.');
+
+tick();
+
+setInterval(tick, 1000);
+
+</script>
+
+</body>
+</html>
