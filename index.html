@@ -1787,13 +1787,70 @@ CLOCK OUT
 
 <div class="ad-duration">
 
-<span>Jumlah Kehadiran</span>
+  <span>Jumlah Kehadiran</span>
 
-<span id="attendance-duration">
-        0 jam 0 minit 0 saat
-      </span>
+  <span id="attendance-duration">
+    0 jam 0 minit 0 saat
+  </span>
 
 </div>
+
+
+<!-- ==========================================
+     BUTANG CLOCK OUT MANUAL STAFF
+     ========================================== -->
+
+<div
+  id="manual-clock-out-container"
+  style="
+    display:none;
+    margin-bottom:18px;
+  "
+>
+
+  <button
+    type="button"
+    id="btn-manual-clock-out"
+    class="btn btn-danger btn-block"
+    onclick="manualClockOut()"
+    style="
+      padding:15px 12px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:700;
+      min-height:52px;
+      box-shadow:0 4px 12px rgba(220,38,38,0.25);
+    "
+  >
+
+    <i
+      data-lucide="log-out"
+      style="width:21px;height:21px;">
+    </i>
+
+    <span id="manual-clock-out-label">
+      TAMAT TUGAS / CLOCK OUT MANUAL
+    </span>
+
+  </button>
+
+  <p style="
+    font-size:11px;
+    color:#cbd5e1;
+    text-align:center;
+    margin-top:8px;
+    line-height:1.5;
+  ">
+
+    Tekan apabila selesai bertugas walaupun
+    masih berada di kawasan pejabat.
+
+  </p>
+
+</div>
+
+<!-- TAMAT BUTANG CLOCK OUT MANUAL STAFF -->
+
 
 <!-- STATUS GPS DAN KEHADIRAN -->
 
@@ -6613,6 +6670,120 @@ function renderAttendanceDisplay(session) {
   // ==================================================
 
 
+  // ==================================================
+  // KAWAL PAPARAN BUTANG CLOCK OUT MANUAL STAFF
+  // ==================================================
+
+  const manualContainer = document.getElementById(
+    'manual-clock-out-container'
+  );
+
+  const manualButton = document.getElementById(
+    'btn-manual-clock-out'
+  );
+
+  const manualLabel = document.getElementById(
+    'manual-clock-out-label'
+  );
+
+
+  // SEMAK REKOD AKTIF HARI INI DAN SEMALAM
+
+  const manualActiveRecords = entries.filter(entry => {
+
+    const data = entry?.data;
+
+    return Boolean(
+
+      data &&
+
+      data.user_id === session.uid &&
+
+      data.status === 'DALAM PROSES' &&
+
+      data.clock_in_at &&
+
+      data.clock_out_at === null
+
+    );
+
+  });
+
+
+  // HANYA BENARKAN SATU SYIF AKTIF
+
+  const manualRecord = manualActiveRecords.length === 1
+    ? manualActiveRecords[0].data
+    : null;
+
+
+  const manualClockInTime =
+    manualRecord?.clock_in_at?.toMillis?.();
+
+
+  // SYARAT PAPAR BUTANG
+
+  const canManualClockOut = Boolean(
+
+    allConfirmed &&
+
+    currentUser?.role === 'STAFF' &&
+
+    manualRecord &&
+
+    Number.isFinite(manualClockInTime) &&
+
+    Date.now() > manualClockInTime &&
+
+    Date.now() - manualClockInTime < 86400000
+
+  );
+
+
+  // PAPAR ATAU SEMBUNYIKAN BUTANG
+
+  if (manualContainer) {
+
+    manualContainer.style.display =
+      canManualClockOut || session.manualClockOutBusy
+        ? 'block'
+        : 'none';
+
+  }
+
+
+  // ELAKKAN TEKANAN BERGANDA
+
+  if (manualButton) {
+
+    manualButton.disabled =
+
+      !canManualClockOut ||
+
+      Boolean(session.manualClockOutBusy) ||
+
+      Boolean(geoAttendanceSession?.caseEnding);
+
+  }
+
+
+  // TUKAR TEKS SEMASA PROSES SIMPAN
+
+  if (manualLabel) {
+
+    manualLabel.textContent =
+      session.manualClockOutBusy
+        ? 'SEDANG MEREKOD CLOCK OUT...'
+        : 'TAMAT TUGAS / CLOCK OUT MANUAL';
+
+  }
+
+
+  // ==================================================
+  // TAMAT KAWALAN BUTANG CLOCK OUT MANUAL
+  // ==================================================
+
+
   // PAPAR WAKTU
 
   clockInElement.textContent =
@@ -7055,7 +7226,646 @@ async function startAttendanceDisplay() {
 // TAMAT PAPARAN CLOCK IN / CLOCK OUT REALTIME
 // ==================================================
 
+// ==================================================
+// SISTEM CLOCK OUT MANUAL STAFF
+// SJAM HOTSPOT KOTA BHARU
+// BOLEH DIGUNAKAN DI DALAM DAN LUAR PEJABAT
+// ==================================================
 
+async function manualClockOut() {
+
+  const firebase = window.hrmsFirebase;
+
+  const session = attendanceDisplaySession;
+
+
+  // SEMAK SESI FIREBASE DAN STAFF
+
+  if (
+
+    !firebase?.db ||
+
+    !firebase?.auth?.currentUser ||
+
+    !session ||
+
+    !validAttendanceDisplaySession(session) ||
+
+    currentUser?.role !== 'STAFF'
+
+  ) {
+
+    showToast(
+      'Sesi tidak sah. Sila log masuk semula.',
+      'danger'
+    );
+
+    return;
+
+  }
+
+
+  // ELAKKAN CLOCK OUT BERGANDA
+
+  if (session.manualClockOutBusy) return;
+
+
+  // SEMAK TRANSAKSI CLOCK OUT RESPON KES
+
+  if (geoAttendanceSession?.caseEnding) {
+
+    showToast(
+      'Clock Out sedang diproses.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // AMBIL REKOD FIREBASE HARI INI DAN SEMALAM
+
+  const entries = [
+
+    session.records.today,
+
+    session.records.yesterday
+
+  ];
+
+
+  // PASTIKAN DATA TELAH DISAHKAN PELAYAN
+
+  const confirmedRecords = entries.every(entry =>
+
+    entry &&
+
+    entry.ready &&
+
+    !entry.cache &&
+
+    !entry.pending &&
+
+    !entry.error
+
+  );
+
+
+  if (!confirmedRecords) {
+
+    showToast(
+      'Menunggu penyelarasan Firebase. Sila cuba semula.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // CARI SYIF YANG MASIH AKTIF
+
+  const activeRecords = entries
+
+    .map(entry => entry?.data)
+
+    .filter(data =>
+
+      data &&
+
+      data.user_id === session.uid &&
+
+      data.status === 'DALAM PROSES' &&
+
+      data.clock_in_at &&
+
+      data.clock_out_at === null
+
+    );
+
+
+  if (activeRecords.length === 0) {
+
+    showToast(
+      'Tiada rekod Clock In yang aktif.',
+      'warning'
+    );
+
+    return;
+
+  }
+
+
+  // HALANG JIKA TERDAPAT DUA SYIF AKTIF
+
+  if (activeRecords.length > 1) {
+
+    showToast(
+      'Terdapat lebih daripada satu syif aktif. Hubungi ADMIN.',
+      'danger'
+    );
+
+    return;
+
+  }
+
+
+  const activeRecord = activeRecords[0];
+
+  const uid = session.uid;
+
+  const recordDate = activeRecord.date;
+
+  const clockInTime =
+    activeRecord.clock_in_at?.toMillis?.();
+
+
+  // SEMAK TARIKH REKOD
+
+  const validDates = [
+
+    attendanceDisplayMYT(),
+
+    attendanceDisplayMYT(1)
+
+  ];
+
+
+  if (!validDates.includes(recordDate)) {
+
+    showToast(
+      'Tarikh rekod tidak sah. Hubungi ADMIN.',
+      'danger'
+    );
+
+    return;
+
+  }
+
+
+  // KEKALKAN HAD SYIF ASAL 24 JAM
+
+  if (
+
+    !Number.isFinite(clockInTime) ||
+
+    Date.now() <= clockInTime ||
+
+    Date.now() - clockInTime >= 86400000
+
+  ) {
+
+    showToast(
+      'Rekod kehadiran perlu disemak oleh ADMIN.',
+      'danger'
+    );
+
+    return;
+
+  }
+
+
+  // ==================================================
+  // PAPAR PENGESAHAN SEBELUM CLOCK OUT
+  // ==================================================
+
+  const confirmed = confirm(
+
+    'PENGESAHAN CLOCK OUT MANUAL\n\n' +
+
+    'Nama: ' + currentUser.name + '\n' +
+
+    'Tarikh syif: ' + recordDate + '\n' +
+
+    'Clock In: ' +
+
+    attendanceDisplayTime(
+      activeRecord.clock_in_at
+    ) + '\n\n' +
+
+    'Jumlah Kehadiran:\n' +
+
+    attendanceDisplayDuration(
+      activeRecord.clock_in_at,
+      null
+    ) + '\n\n' +
+
+    'Adakah anda pasti ingin menamatkan tugas sekarang?\n\n' +
+
+    'Masa Clock Out akan direkodkan ke Firebase.'
+
+  );
+
+
+  // STAFF TEKAN BATAL
+
+  if (!confirmed) return;
+
+
+  // KUNCI BUTANG SEMASA TRANSAKSI
+
+  session.manualClockOutBusy = true;
+
+  renderAttendanceDisplay(session);
+
+
+  try {
+
+    const {
+
+      doc,
+
+      runTransaction,
+
+      serverTimestamp
+
+    } = session.sdk;
+
+
+    if (!validAttendanceDisplaySession(session)) {
+
+      throw new Error('Sesi pengguna telah tamat.');
+
+    }
+
+
+    // ==================================================
+    // RUJUK REKOD KEHADIRAN FIREBASE SEDIA ADA
+    // ==================================================
+
+    const attendanceRef = doc(
+
+      firebase.db,
+
+      'attendance_records',
+
+      uid + '_' + recordDate
+
+    );
+
+
+    // SEMAK KEDUA-DUA REKOD UNTUK SYIF MALAM
+
+    const today = attendanceDisplayMYT();
+
+    const yesterday = attendanceDisplayMYT(1);
+
+
+    if (![today, yesterday].includes(recordDate)) {
+
+      throw new Error('Tarikh syif telah berubah.');
+
+    }
+
+
+    const otherDate =
+      recordDate === today ? yesterday : today;
+
+
+    const otherRef = doc(
+
+      firebase.db,
+
+      'attendance_records',
+
+      uid + '_' + otherDate
+
+    );
+
+
+    // ==================================================
+    // TRANSAKSI CLOCK OUT MANUAL
+    // ==================================================
+
+    const result = await runTransaction(
+
+      firebase.db,
+
+      async transaction => {
+
+        const snapshot = await transaction.get(
+          attendanceRef
+        );
+
+        const otherSnapshot = await transaction.get(
+          otherRef
+        );
+
+
+        // SEMAK SESI PENGGUNA SEKALI LAGI
+
+        if (!validAttendanceDisplaySession(session)) {
+
+          throw new Error(
+            'Sesi pengguna telah tamat.'
+          );
+
+        }
+
+
+        if (!snapshot.exists()) {
+
+          throw new Error(
+            'Rekod Clock In tidak ditemui.'
+          );
+
+        }
+
+
+        const attendance = snapshot.data();
+
+        const savedClockIn =
+          attendance.clock_in_at?.toMillis?.();
+
+
+        // SEMAK PEMILIK REKOD DAN IDENTITI SYIF
+
+        if (
+
+          attendance.user_id !== uid ||
+
+          attendance.date !== recordDate ||
+
+          savedClockIn !== clockInTime
+
+        ) {
+
+          throw new Error(
+            'Rekod kehadiran tidak sepadan.'
+          );
+
+        }
+
+
+        // ELAKKAN CLOCK OUT BERGANDA
+        // TERMASUK CLOCK OUT MELALUI APK
+
+        if (
+
+          attendance.status === 'LENGKAP' &&
+
+          attendance.clock_out_at
+
+        ) {
+
+          return 'ALREADY_COMPLETED';
+
+        }
+
+
+        // PASTIKAN REKOD MASIH AKTIF
+
+        if (
+
+          attendance.status !== 'DALAM PROSES' ||
+
+          attendance.clock_out_at !== null
+
+        ) {
+
+          throw new Error(
+            'Tiada syif aktif untuk ditamatkan.'
+          );
+
+        }
+
+
+        // HALANG DUA REKOD AKTIF
+
+        if (otherSnapshot.exists()) {
+
+          const other = otherSnapshot.data();
+
+          if (
+
+            other.user_id === uid &&
+
+            other.status === 'DALAM PROSES' &&
+
+            other.clock_out_at === null
+
+          ) {
+
+            throw new Error(
+              'Terdapat dua syif aktif. Hubungi ADMIN.'
+            );
+
+          }
+
+        }
+
+
+        // SEMAK HAD 24 JAM
+
+        if (
+
+          !Number.isFinite(savedClockIn) ||
+
+          Date.now() <= savedClockIn ||
+
+          Date.now() - savedClockIn >= 86400000
+
+        ) {
+
+          throw new Error(
+            'Rekod kehadiran perlu disemak oleh ADMIN.'
+          );
+
+        }
+
+
+        // ==================================================
+        // SIMPAN MASA CLOCK OUT MENGGUNAKAN MASA FIREBASE
+        // KEKALKAN STRUKTUR DATABASE ASAL
+        // ==================================================
+
+        transaction.update(
+
+          attendanceRef,
+
+          {
+
+            clock_out_at: serverTimestamp(),
+
+            status: 'LENGKAP'
+
+          }
+
+        );
+
+
+        return 'CLOCK_OUT';
+
+      }
+
+    );
+
+
+    if (!validAttendanceDisplaySession(session)) {
+
+      return;
+
+    }
+
+
+    // ==================================================
+    // SELARASKAN STATUS GPS DAN RESPON KES
+    // ==================================================
+
+    const gps = geoAttendanceSession;
+
+
+    if (gps && gps.uid === uid) {
+
+      // RESET RESPON KES YANG TELAH TAMAT
+
+      if (
+
+        !gps.caseRecord ||
+
+        sameGeoCaseRecord(
+
+          gps.caseRecord,
+
+          {
+
+            id: uid + '_' + recordDate,
+
+            clockIn: clockInTime
+
+          }
+
+        )
+
+      ) {
+
+        clearGeoCaseResponse(gps);
+
+      }
+
+
+      // BATALKAN PERSETUJUAN CLOCK IN LAMA
+
+      gps.clockInConsent = null;
+
+      setGeoClockInPrompt(gps, false);
+
+
+      // KEKALKAN GPS AUTOMATIK BERJALAN
+
+      gps.processed = '';
+
+      gps.candidate = null;
+
+      gps.candidateAt = 0;
+
+
+      setGeoAttendanceStatus(
+
+        'CLOCK OUT BERJAYA — Kehadiran telah lengkap.'
+
+      );
+
+    }
+
+
+    // ==================================================
+    // PAPAR MESEJ BERJAYA
+    // ==================================================
+
+    if (result === 'ALREADY_COMPLETED') {
+
+      showToast(
+
+        'Clock Out telah direkodkan sebelum ini.',
+
+        'success'
+
+      );
+
+    } else {
+
+      showToast(
+
+        'CLOCK OUT MANUAL BERJAYA! Terima kasih atas khidmat anda.',
+
+        'success'
+
+      );
+
+    }
+
+
+  } catch (err) {
+
+    console.error(
+      'Ralat Clock Out Manual:',
+      err
+    );
+
+
+    if (validAttendanceDisplaySession(session)) {
+
+      let message =
+        'Clock Out gagal. Sila cuba semula.';
+
+
+      if (err.code === 'permission-denied') {
+
+        message =
+          'Akses Firebase ditolak. Semak Security Rules.';
+
+      } else if (
+
+        err.code === 'unavailable' ||
+
+        err.code === 'deadline-exceeded'
+
+      ) {
+
+        message =
+          'Sambungan internet terganggu. Semak rekod sebelum mencuba semula.';
+
+      } else if (err.code === 'unauthenticated') {
+
+        message =
+          'Sesi telah tamat. Sila log masuk semula.';
+
+      } else if (!err.code) {
+
+        message =
+          'Rekod tidak dapat disahkan. Sila semak dengan ADMIN.';
+
+      }
+
+
+      showToast(message, 'danger');
+
+    }
+
+
+  } finally {
+
+    // BUKA SEMULA KUNCI BUTANG
+
+    session.manualClockOutBusy = false;
+
+
+    if (validAttendanceDisplaySession(session)) {
+
+      renderAttendanceDisplay(session);
+
+    }
+
+  }
+
+}
+
+
+// ==================================================
+// TAMAT SISTEM CLOCK OUT MANUAL STAFF
+// ==================================================
 // CLOCK IN / CLOCK OUT - FIREBASE FIRESTORE PERCUMA
 async function recordAttendance(actionType) {
 
