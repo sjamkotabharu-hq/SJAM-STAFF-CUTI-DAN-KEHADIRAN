@@ -1359,6 +1359,42 @@ body {
 </button>
 </form>
 
+	<!-- BUTANG UJIAN KEHADIRAN TANPA LOGIN -->
+
+<a
+  href="./ujian-kehadiran.html"
+  class="btn btn-success btn-block"
+  style="
+    margin-top:16px;
+    padding:14px;
+    text-align:center;
+  "
+>
+
+  <i
+    data-lucide="map-pin"
+    style="width:18px;height:18px;">
+  </i>
+
+  UJI CLOCK IN / CLOCK OUT GPS
+
+</a>
+
+<p style="
+  font-size:11px;
+  color:#b45309;
+  text-align:center;
+  margin-top:8px;
+  line-height:1.6;
+">
+
+  Mod ujian tanpa login.
+  Tiada rekod kehadiran Firebase dibuat.
+
+</p>
+
+<!-- TAMAT BUTANG UJIAN KEHADIRAN -->	  
+
 <!-- LOG MASUK DENGAN GOOGLE -->
 <button
   type="button"
@@ -1837,6 +1873,56 @@ Status: Menunggu rekod Firebase...
 
 </div>
 
+	<!-- AKSES UJIAN CLOCK OUT DASHBOARD -->
+
+<div
+  id="dashboard-clock-test-link"
+  style="
+    display:none;
+    flex:0 0 100%;
+    width:100%;
+    margin-top:4px;
+  "
+>
+
+  <a
+    href="./ujian-kehadiran.html"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn btn-danger btn-block"
+    style="
+      padding:15px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:700;
+    "
+  >
+
+    <i
+      data-lucide="log-out"
+      style="width:20px;height:20px;">
+    </i>
+
+    UJI CLOCK OUT AUTOMATIK / MANUAL
+
+  </a>
+
+  <p style="
+    color:#fbbf24;
+    font-size:11px;
+    text-align:center;
+    margin-top:8px;
+    line-height:1.5;
+  ">
+
+    MOD UJIAN SAHAJA —
+    Tidak mengubah rekod kehadiran sebenar.
+
+  </p>
+
+</div>
+
+<!-- TAMAT AKSES UJIAN CLOCK OUT -->
 <!-- TAMAT PAPARAN KEHADIRAN STAFF -->
 
 </div>
@@ -4198,7 +4284,29 @@ window.DutySchedule?.init();
 
     
     function navigateTab(tabKey) {
-      currentTab = tabKey;
+
+  currentTab = tabKey;
+
+  // AKSES UJIAN KEHADIRAN DASHBOARD STAFF
+
+  const clockTestLink = document.getElementById(
+    'dashboard-clock-test-link'
+  );
+
+  if (clockTestLink) {
+
+    clockTestLink.style.display =
+
+      currentUser?.role === 'STAFF' &&
+      tabKey === 'dashboard'
+
+        ? 'block'
+
+        : 'none';
+
+  }
+
+  // TAMAT AKSES UJIAN KEHADIRAN
 
       // PAPAR BANNER PADA DASHBOARD SAHAJA
       const welcomeBanner = document.getElementById(
