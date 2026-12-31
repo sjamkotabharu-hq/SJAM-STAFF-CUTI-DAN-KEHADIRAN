@@ -23,9 +23,62 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+<!-- LUCIDE ICONS STAFF HRMS -->
 
+<script
+  src="https://unpkg.com/lucide@latest"
+  async
+  onload="window.lucide?.createIcons?.()"
+  onerror="console.warn('Lucide Icons gagal dimuatkan.')">
+</script>
+
+<!-- TAMAT LUCIDE ICONS -->
+
+	<!-- PENGESAN RALAT STAFF HRMS -->
+
+<script>
+
+window.addEventListener('error', function (event) {
+
+  console.error(
+    'RALAT STAFF HRMS',
+    event.message,
+    event.filename,
+    event.lineno
+  );
+
+  alert(
+    'RALAT STAFF HRMS\n\n' +
+    'Masalah: ' + event.message +
+    '\n\nBaris: ' + event.lineno +
+    '\nKolum: ' + event.colno +
+    '\n\nFail: ' + event.filename
+  );
+
+}, { once: true });
+
+window.addEventListener(
+  'unhandledrejection',
+  function (event) {
+
+    console.error(
+      'RALAT ASYNC HRMS:',
+      event.reason
+    );
+
+    alert(
+      'RALAT ASYNC STAFF HRMS\n\n' +
+      (event.reason?.message ||
+       String(event.reason))
+    );
+
+  },
+  { once: true }
+);
+
+</script>
+
+<!-- TAMAT PENGESAN RALAT STAFF HRMS -->
 <!-- FIREBASE STAFF HRMS -->
 <script type="module">
 
@@ -3727,7 +3780,7 @@ function resetInactivityTimer() {
         regView.style.display = 'none';
         loginView.style.display = 'block';
       }
-      lucide.createIcons();
+      window.lucide?.createIcons?.();
     }
 
     // Toggle Keterlihatan Kata Laluan
@@ -3741,7 +3794,7 @@ function resetInactivityTimer() {
         input.type = 'password';
         btn.innerHTML = `<i data-lucide="eye" style="width: 16px; height: 16px;"></i>`;
       }
-      lucide.createIcons();
+      window.lucide?.createIcons?.();
     }
 
     // Semakan Kekuatan Kata Laluan
@@ -3759,7 +3812,7 @@ function resetInactivityTimer() {
       if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
       if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
 
-      if (score === 1) {
+      if (score <= 1 || val.length < 8) {
         meter.className = 'password-strength-fill strength-weak';
         label.textContent = 'Kekuatan: Lemah';
       } else if (score === 2) {
@@ -3978,7 +4031,7 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
       <span>DAFTAR SEKARANG</span>
     `;
 
-    lucide.createIcons();
+    window.lucide?.createIcons?.();
   }
 });
 
@@ -4060,7 +4113,7 @@ const userCredential = await authSDK.signInWithEmailAndPassword(
       <span>Log Masuk Sistem</span>
     `;
 
-    lucide.createIcons();
+    window.lucide?.createIcons?.();
   }
 });
       
@@ -4396,7 +4449,7 @@ function openResetPasswordModal() {
 
   updateResetPasswordButton();
 
-  window.lucide?.createIcons();
+  window.lucide?.createIcons?.();
 
   if (!resetPasswordBusy) {
 
@@ -4734,7 +4787,7 @@ stopAttendanceDisplay();
 
 // HENTIKAN MODUL JADUAL BERTUGAS DIGITAL
 
-window.DutySchedule?.stop();
+window.DutySchedule?.stop?.();
 
 
 // KOSONGKAN MAKLUMAT PENGGUNA
@@ -4767,7 +4820,7 @@ currentUser = null;
       'success'
     );
 
-    lucide.createIcons();
+   window.lucide?.createIcons?.();
 
   } catch (err) {
     console.error('Ralat Firebase Logout:', err);
@@ -4977,7 +5030,7 @@ startAttendanceDisplay();
 // AKTIFKAN MODUL JADUAL BERTUGAS DIGITAL
 // ADMIN DAN STAFF
 
-window.DutySchedule?.init();
+window.DutySchedule?.init?.();
 
   }
 
@@ -4997,8 +5050,13 @@ window.DutySchedule?.init();
       );
 
       if (welcomeBanner) {
-        welcomeBanner.style.display = 'block';
-      }     
+
+  welcomeBanner.style.display =
+    tabKey === 'dashboard'
+      ? 'block'
+      : 'none';
+
+}
 
  // TAMAT KAWALAN BANNER
 
@@ -5042,12 +5100,12 @@ window.DutySchedule?.init();
 
 if (tabKey === 'duty-schedule') {
 
-  window.DutySchedule?.open();
+  window.DutySchedule?.open?.();
 
 }
 
       document.getElementById('sidebar').classList.remove('open');
-      lucide.createIcons();
+      window.lucide?.createIcons?.();
     }
 
     // Pengiraan Hari Bekerja (Isnin hingga Jumaat)
@@ -5099,14 +5157,14 @@ if (tabKey === 'duty-schedule') {
 
   document.getElementById('apply-staff-name').value = currentUser.name;
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = attendanceDisplayMYT();
       document.getElementById('apply-start-date').value = todayStr;
       document.getElementById('apply-end-date').value = todayStr;
       document.getElementById('apply-reason').value = '';
       calculateLeaveDays();
 
       document.getElementById('modal-apply-leave').classList.add('show');
-      lucide.createIcons();
+      window.lucide?.createIcons?.();
     }
 
     
@@ -5428,2115 +5486,11 @@ function validGeoSession(session) {
 
 }
 
-
-// SIMPAN PILIHAN GPS STAFF
-function saveGeoPreference(uid, enabled) {
-
-  try {
-
-    localStorage.setItem(
-      'hrms_gps_' + uid,
-      enabled ? '1' : '0'
-    );
-
-  } catch (err) {
-    console.warn('GPS preference:', err);
-  }
-
-}
-
 	// ==================================================
-// SISTEM PENGESAHAN RESPON KES SJAM HOTSPOT
+// SISTEM KEHADIRAN GPS FIREBASE STAFF HRMS
+// SJAM HOTSPOT KOTA BHARU
+// PENYELARASAN MENGGUNAKAN CLOUD FIRESTORE
 // ==================================================
-
-
-// SEMAK SAMA ADA REKOD KEHADIRAN MASIH SAMA
-
-function sameGeoCaseRecord(a, b) {
-
-  return Boolean(
-    a && b &&
-    a.id === b.id &&
-    a.clockIn === b.clockIn
-  );
-
-}
-
-
-// BACA STATUS RESPON KES YANG DISIMPAN DALAM TELEFON
-
-function readGeoCasePreference(uid) {
-
-  try {
-
-    return JSON.parse(
-
-      localStorage.getItem(
-        'hrms_geo_case_' + uid
-      ) || 'null'
-
-    );
-
-  } catch (err) {
-
-    return null;
-
-  }
-
-}
-
-
-// SIMPAN STATUS RESPON KES DALAM TELEFON
-
-function saveGeoCasePreference(uid, record) {
-
-  try {
-
-    localStorage.setItem(
-
-      'hrms_geo_case_' + uid,
-
-      JSON.stringify(record)
-
-    );
-
-  } catch (err) {
-
-    console.warn('Gagal simpan status respon kes:', err);
-
-  }
-
-}
-
-
-// PAPAR ATAU SEMBUNYIKAN BUTANG RESPON KES
-
-function renderGeoCaseControls(session) {
-
-  const responding = Boolean(
-    session?.caseRecord &&
-    session?.caseResponding
-  );
-
-  const pending = Boolean(
-    session?.caseRecord &&
-    !session?.caseResponding
-  );
-
-  const status = document.getElementById(
-    'geo-case-status'
-  );
-
-  const clockOut = document.getElementById(
-    'geo-case-clock-out'
-  );
-
-  const modal = document.getElementById(
-    'modal-geo-case'
-  );
-
-  const yesBtn = document.getElementById(
-    'btn-geo-case-yes'
-  );
-
-  const noBtn = document.getElementById(
-    'btn-geo-case-no'
-  );
-
-  if (status) {
-
-    status.style.display =
-      responding ? 'block' : 'none';
-
-  }
-
-  if (clockOut) {
-
-    clockOut.style.display =
-      responding ? 'inline-flex' : 'none';
-
-    clockOut.disabled =
-      Boolean(session?.caseEnding);
-
-  }
-
-  if (modal) {
-
-    modal.classList.toggle(
-      'show',
-      pending
-    );
-
-  }
-
-  if (yesBtn) {
-
-    yesBtn.disabled =
-      Boolean(session?.caseEnding);
-
-  }
-
-  if (noBtn) {
-
-    noBtn.disabled =
-      Boolean(session?.caseEnding);
-
-  }
-
-}
-
-
-// RESET STATUS APABILA KEMBALI KE PEJABAT
-// ATAU SELEPAS CLOCK OUT
-
-function clearGeoCaseResponse(session) {
-
-  if (!session) return;
-
-  try {
-
-    localStorage.removeItem(
-      'hrms_geo_case_' + session.uid
-    );
-
-  } catch (err) {
-
-    console.warn('Ralat reset respon kes:', err);
-
-  }
-
-  session.caseRecord = null;
-
-  session.caseResponding = false;
-
-  renderGeoCaseControls(session);
-
-}
-
-
-// PAPARKAN SOALAN APABILA STAFF KELUAR PEJABAT
-
-function showGeoCaseDecision(session, record) {
-
-  if (!validGeoSession(session)) {
-
-    return 'Sesi GPS telah tamat.';
-
-  }
-
-  const existingResponse =
-
-    session.caseResponding &&
-
-    sameGeoCaseRecord(
-      session.caseRecord,
-      record
-    );
-
-  const savedResponse = readGeoCasePreference(
-    session.uid
-  );
-
-  session.caseRecord = record;
-
-  session.caseResponding =
-
-    Boolean(
-
-      existingResponse ||
-
-      sameGeoCaseRecord(
-        savedResponse,
-        record
-      )
-
-    );
-
-  renderGeoCaseControls(session);
-
-
-  // JANGAN ULANG SOALAN JIKA STAFF SUDAH PILIH YA
-
-  if (session.caseResponding) {
-
-    return 'SEDANG RESPON KES — Kehadiran masih aktif.';
-
-  }
-
-  return 'Menunggu pengesahan respon kes.';
-
-}
-
-
-// ==================================================
-// STAFF TEKAN YA - RESPON KES
-// ==================================================
-
-function confirmGeoCaseResponse() {
-
-  const session = geoAttendanceSession;
-
-  if (
-
-    !session ||
-
-    !validGeoSession(session) ||
-
-    !session.caseRecord ||
-
-    session.caseEnding
-
-  ) return;
-
-  session.caseResponding = true;
-
-  saveGeoCasePreference(
-
-    session.uid,
-
-    session.caseRecord
-
-  );
-
-  renderGeoCaseControls(session);
-
-  setGeoAttendanceStatus(
-
-    'SEDANG RESPON KES — Clock Out tidak dilakukan.'
-
-  );
-
-  showToast(
-
-    'Status respon kes diaktifkan. Anda masih bertugas.',
-
-    'success'
-
-  );
-
-}
-
-
-// ==================================================
-// STAFF TEKAN TIDAK ATAU TAMAT TUGAS SEMASA RESPON KES
-// ==================================================
-
-async function finishGeoCaseDuty(
-  askConfirmation = true
-) {
-
-  const session = geoAttendanceSession;
-
-  const firebase = window.hrmsFirebase;
-
-  if (
-
-    !session ||
-
-    !validGeoSession(session) ||
-
-    !firebase?.db ||
-
-    !session.caseRecord ||
-
-    session.caseEnding
-
-  ) return;
-
-
-  // ELAKKAN TRANSAKSI BERTINDIH DENGAN SEMAKAN GPS
-
-  if (session.busy) {
-
-    showToast(
-
-      'GPS sedang disemak. Sila cuba sebentar lagi.',
-
-      'warning'
-
-    );
-
-    return;
-
-  }
-
-
-  // BUTANG TAMAT TUGAS HANYA KETIKA RESPON KES
-
-  if (askConfirmation && !session.caseResponding) {
-
-    return;
-
-  }
-
-
-    // PENGESAHAN TAMAT TUGAS
-  // UNTUK BUTANG TIDAK DAN BUTANG CLOCK OUT
-
-  const confirmed = confirm(
-
-    'TAMAT TUGAS / CLOCK OUT\n\n' +
-
-    'Adakah anda pasti sudah tamat waktu bertugas?\n\n' +
-
-    'Masa Clock Out akan direkodkan ke Firebase sekarang.'
-
-  );
-
-  if (!confirmed) return;
-
-
-  const record = session.caseRecord;
-
-  session.caseEnding = true;
-
-  session.busy = true;
-
-  renderGeoCaseControls(session);
-
-
-  try {
-
-    const {
-
-      doc,
-
-      runTransaction,
-
-      serverTimestamp
-
-    } = await import(
-
-      'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
-
-    );
-
-
-    if (!validGeoSession(session)) {
-
-      throw new Error('Sesi GPS telah tamat.');
-
-    }
-
-
-    // REKOD CLOCK IN YANG TELAH DIKENAL PASTI
-
-    const attendanceRef = doc(
-
-      firebase.db,
-
-      'attendance_records',
-
-      record.id
-
-    );
-
-
-    // SIMPAN CLOCK OUT KE FIREBASE
-
-    const result = await runTransaction(
-
-      firebase.db,
-
-      async transaction => {
-
-        const snapshot = await transaction.get(
-          attendanceRef
-        );
-
-
-        if (!validGeoSession(session)) {
-
-          throw new Error('Sesi GPS telah tamat.');
-
-        }
-
-
-        if (!snapshot.exists()) {
-
-          throw new Error(
-            'Rekod Clock In tidak ditemui.'
-          );
-
-        }
-
-
-        const attendance = snapshot.data();
-
-        const clockInTime =
-          attendance.clock_in_at?.toMillis?.();
-
-
-        // SEMAK PEMILIK DAN IDENTITI REKOD
-
-        if (
-
-          attendance.user_id !== session.uid ||
-
-          clockInTime !== record.clockIn
-
-        ) {
-
-          throw new Error(
-            'Rekod kehadiran tidak sepadan.'
-          );
-
-        }
-
-
-        // ELAKKAN CLOCK OUT BERGANDA
-
-        if (
-
-          attendance.status === 'LENGKAP' &&
-
-          attendance.clock_out_at
-
-        ) {
-
-          return 'ALREADY_COMPLETED';
-
-        }
-
-
-        // PASTIKAN STAFF MASIH MEMPUNYAI SYIF AKTIF
-
-        if (
-
-          attendance.status !== 'DALAM PROSES' ||
-
-          attendance.clock_out_at !== null
-
-        ) {
-
-          throw new Error(
-            'Tiada rekod kehadiran aktif.'
-          );
-
-        }
-
-
-        // KEKALKAN HAD ASAL SYIF 24 JAM
-
-        if (
-
-          !Number.isFinite(clockInTime) ||
-
-          Date.now() <= clockInTime ||
-
-          Date.now() - clockInTime >= 86400000
-
-        ) {
-
-          throw new Error(
-
-            'Rekod kehadiran perlu disemak oleh ADMIN.'
-
-          );
-
-        }
-
-
-        // SIMPAN MEDAN YANG SAMA SEPERTI RULES ASAL
-
-        transaction.update(
-
-          attendanceRef,
-
-          {
-
-            clock_out_at: serverTimestamp(),
-
-            status: 'LENGKAP'
-
-          }
-
-        );
-
-        return 'CLOCK_OUT';
-
-      }
-
-    );
-
-
-    if (!validGeoSession(session)) return;
-
-
-    // TAMATKAN STATUS RESPON KES
-
-    clearGeoCaseResponse(session);
-
-    session.processed = '';
-
-    session.candidate = null;
-
-
-    if (result === 'ALREADY_COMPLETED') {
-
-      setGeoAttendanceStatus(
-        'Rekod kehadiran telah lengkap.'
-      );
-
-      showToast(
-        'Clock Out telah direkodkan sebelum ini.',
-        'success'
-      );
-
-    } else {
-
-      setGeoAttendanceStatus(
-        'CLOCK OUT BERJAYA — Tamat tugas.'
-      );
-
-      showToast(
-
-        'CLOCK OUT BERJAYA! Terima kasih atas khidmat anda.',
-
-        'success'
-
-      );
-
-    }
-
-
-  } catch (err) {
-
-    console.error('Ralat Clock Out respon kes:', err);
-
-    if (validGeoSession(session)) {
-
-      showToast(
-
-        'Gagal Clock Out. ' + err.message,
-
-        'danger'
-
-      );
-
-    }
-
-  } finally {
-
-    session.caseEnding = false;
-
-    session.busy = false;
-
-    if (geoAttendanceSession === session) {
-
-      renderGeoCaseControls(session);
-
-    }
-
-  }
-
-}
-
-// ==================================================
-// TAMAT SISTEM PENGESAHAN RESPON KES
-// ==================================================
-
-// ==================================================
-// SISTEM PENGESAHAN CLOCK IN STAFF
-// ==================================================
-
-// TARIKH SEMASA MALAYSIA
-
-function geoClockInMYT() {
-
-  return new Date(
-    Date.now() + 8 * 3600000
-  ).toISOString().slice(0, 10);
-
-}
-
-
-// BACA PILIHAN TIDAK BERTUGAS
-
-function readGeoClockInDecline(uid) {
-
-  try {
-
-    return localStorage.getItem(
-      'hrms_geo_clock_in_no_' + uid
-    ) || '';
-
-  } catch (err) {
-
-    return '';
-
-  }
-
-}
-
-
-// SIMPAN PILIHAN TIDAK BERTUGAS
-
-function saveGeoClockInDecline(session, day) {
-
-  session.clockInDeclinedDay = day;
-
-  try {
-
-    if (day) {
-
-      localStorage.setItem(
-        'hrms_geo_clock_in_no_' + session.uid,
-        day
-      );
-
-    } else {
-
-      localStorage.removeItem(
-        'hrms_geo_clock_in_no_' + session.uid
-      );
-
-    }
-
-  } catch (err) {
-
-    console.warn(
-      'Ralat pilihan Clock In:',
-      err
-    );
-
-  }
-
-}
-
-
-// PAPAR ATAU SEMBUNYIKAN POPUP CLOCK IN
-
-function setGeoClockInPrompt(session, visible) {
-
-  const modal = document.getElementById(
-    'modal-geo-clock-in'
-  );
-
-  if (session) {
-
-    session.clockInPrompt = visible;
-
-  }
-
-  if (modal) {
-
-    modal.classList.toggle(
-      'show',
-      visible
-    );
-
-  }
-
-}
-
-
-// STAFF MENJAWAB SOALAN CLOCK IN
-
-function answerGeoClockIn(wantsDuty) {
-
-  const session = geoAttendanceSession;
-
-  if (
-
-    !session ||
-
-    !validGeoSession(session) ||
-
-    !session.clockInPrompt
-
-  ) return;
-
-
-  // ELAKKAN TRANSAKSI BERTINDIH
-
-  if (session.busy) {
-
-    showToast(
-
-      'GPS sedang disemak. Sila cuba sebentar lagi.',
-
-      'warning'
-
-    );
-
-    return;
-
-  }
-
-
-  // STAFF TEKAN YA
-
-  if (wantsDuty === true) {
-
-    const now = Date.now();
-
-    session.clockInConsent = {
-
-      day: geoClockInMYT(),
-
-      issuedAt: now,
-
-      expires: now + 90000
-
-    };
-
-
-    // SEMAK SEMULA GPS SELEPAS PENGESAHAN
-
-    session.candidate = null;
-
-    session.candidateAt = 0;
-
-    session.processed = '';
-
-    session.retryAfter = 0;
-
-
-    saveGeoClockInDecline(session, '');
-
-    setGeoClockInPrompt(session, false);
-
-
-    setGeoAttendanceStatus(
-
-      'Pengesahan diterima. Sedang mengesahkan semula GPS untuk Clock In...'
-
-    );
-
-
-    checkGeoAttendance(session);
-
-    return;
-
-  }
-
-
-  // STAFF TEKAN TIDAK
-
-  session.clockInConsent = null;
-
-  saveGeoClockInDecline(
-
-    session,
-
-    geoClockInMYT()
-
-  );
-
-  setGeoClockInPrompt(session, false);
-
-
-    setGeoAttendanceStatus(
-
-    'TIDAK BERTUGAS — ' +
-
-    'Tekan MULA BERTUGAS jika ingin Clock In.'
-
-  );
-
-
-  // KEMAS KINI BUTANG HIJAU SERTA-MERTA
-
-  if (
-
-    attendanceDisplaySession &&
-
-    validAttendanceDisplaySession(
-      attendanceDisplaySession
-    )
-
-  ) {
-
-    renderAttendanceDisplay(
-      attendanceDisplaySession
-    );
-
-  }
-
-
-  showToast(
-
-    'Tiada Clock In direkodkan. ' +
-
-    'Anda boleh menekan MULA BERTUGAS kemudian.',
-
-    'success'
-
-  );
-
-}
-
-// SAMBUNGKAN BUTANG YA
-
-document.getElementById(
-  'btn-geo-clock-in-yes'
-)?.addEventListener('click', () => {
-
-  answerGeoClockIn(true);
-
-});
-
-
-// SAMBUNGKAN BUTANG TIDAK
-
-document.getElementById(
-  'btn-geo-clock-in-no'
-)?.addEventListener('click', () => {
-
-  answerGeoClockIn(false);
-
-});
-
-
-// ==================================================
-// TAMAT SISTEM PENGESAHAN CLOCK IN STAFF
-// ==================================================
-
-
-// ==================================================
-// MULA BERTUGAS SELEPAS STAFF MEMILIH TIDAK
-// KEKALKAN PENGESAHAN GPS DAN FIREBASE ASAL
-// ==================================================
-
-async function retryGeoClockIn() {
-
-  const session = geoAttendanceSession;
-
-  const display = attendanceDisplaySession;
-
-
-  // SEMAK SESI STAFF
-
-  if (
-
-    !session ||
-
-    !display ||
-
-    !validGeoSession(session) ||
-
-    !validAttendanceDisplaySession(display) ||
-
-    session.uid !== display.uid ||
-
-    currentUser?.role !== 'STAFF'
-
-  ) {
-
-    showToast(
-      'Sila aktifkan GPS dan semak sesi log masuk.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  // ELAKKAN TEKANAN BERGANDA
-
-  if (session.retryClockInBusy) {
-
-    return;
-
-  }
-
-
-  // SEMAK PILIHAN TIDAK HARI INI
-
-  if (
-
-    session.clockInDeclinedDay !==
-      geoClockInMYT()
-
-  ) {
-
-    showToast(
-      'Sila tunggu pengesahan GPS automatik.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  // SEMAK STATUS RESPON KES DAN CLOCK OUT
-
-  if (
-
-    session.caseRecord ||
-
-    session.caseEnding ||
-
-    session.clockInPrompt ||
-
-    session.clockInConsent ||
-
-    display.manualClockOutBusy
-
-  ) {
-
-    showToast(
-      'Sila selesaikan pengesahan kehadiran dahulu.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  // SEMAK REKOD FIREBASE HARI INI DAN SEMALAM
-
-  const entries = [
-
-    display.records.today,
-
-    display.records.yesterday
-
-  ];
-
-
-  const confirmed = entries.every(entry =>
-
-    entry &&
-
-    entry.ready &&
-
-    !entry.cache &&
-
-    !entry.pending &&
-
-    !entry.error
-
-  );
-
-
-  if (
-
-    !confirmed ||
-
-    display.day !== geoClockInMYT()
-
-  ) {
-
-    showToast(
-      'Menunggu pengesahan Firebase.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  // HALANG CLOCK IN BERGANDA
-
-  const activeShift = entries.some(entry => {
-
-    const data = entry?.data;
-
-    return Boolean(
-
-      data &&
-
-      data.user_id === session.uid &&
-
-      data.status === 'DALAM PROSES' &&
-
-      data.clock_out_at === null
-
-    );
-
-  });
-
-
-  if (activeShift) {
-
-    showToast(
-      'Anda masih mempunyai syif aktif.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  // HALANG JIKA REKOD HARI INI SUDAH WUJUD
-
-  if (display.records.today?.data) {
-
-    showToast(
-      'Rekod kehadiran hari ini sudah wujud.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  // ELAKKAN BERTINDIH DENGAN SEMAKAN GPS ASAL
-
-  if (session.busy) {
-
-    showToast(
-      'GPS sedang disemak. Sila tekan semula sebentar lagi.',
-      'warning'
-    );
-
-    return;
-
-  }
-
-
-  session.retryClockInBusy = true;
-
-  session.busy = true;
-
-  renderAttendanceDisplay(display);
-
-
-  try {
-
-    setGeoAttendanceStatus(
-      'Sedang menyemak lokasi untuk mula bertugas...'
-    );
-
-
-    // DAPATKAN BACAAN GPS TERKINI
-
-    const position = await new Promise(
-      (resolve, reject) => {
-
-        navigator.geolocation.getCurrentPosition(
-
-          resolve,
-
-          reject,
-
-          {
-
-            enableHighAccuracy: true,
-
-            maximumAge: 0,
-
-            timeout: 12000
-
-          }
-
-        );
-
-      }
-    );
-
-
-    // SEMAK SESI SELEPAS MENDAPAT GPS
-
-    if (
-
-      !validGeoSession(session) ||
-
-      !validAttendanceDisplaySession(display)
-
-    ) {
-
-      return;
-
-    }
-
-
-    const accuracy = position.coords.accuracy;
-
-    const distance = distanceFromOffice(
-
-      position.coords.latitude,
-
-      position.coords.longitude
-
-    );
-
-
-    // KEMAS KINI JARAK LIVE GPS ASAL
-
-    setGeoAttendanceDistance(
-
-      distance,
-
-      accuracy,
-
-      position.timestamp
-
-    );
-
-
-    // SEMAK KETEPATAN GPS
-
-    if (
-
-      !Number.isFinite(distance) ||
-
-      !Number.isFinite(accuracy) ||
-
-      !Number.isFinite(position.timestamp) ||
-
-      accuracy < 0 ||
-
-      accuracy > GPS_CLOCK_IN_MAX_ACCURACY ||
-
-      Math.abs(
-        Date.now() - position.timestamp
-      ) > 30000
-
-    ) {
-
-      setGeoAttendanceStatus(
-        'GPS belum cukup tepat. Sila cuba semula.'
-      );
-
-      showToast(
-        'GPS belum cukup tepat untuk Clock In.',
-        'warning'
-      );
-
-      return;
-
-    }
-
-
-    // WAJIB DALAM RADIUS PEJABAT
-
-    if (distance > OFFICE_RADIUS) {
-
-      setGeoAttendanceStatus(
-        'Anda berada di luar radius pejabat.'
-      );
-
-      showToast(
-
-        'Anda berada ' +
-
-        Math.round(distance) +
-
-        ' meter dari pejabat. ' +
-
-        'Sila masuk dalam radius 30 meter.',
-
-        'warning'
-
-      );
-
-      return;
-
-    }
-
-
-    // SEMAK SEMULA STATUS SELEPAS GPS
-
-    if (
-
-      display.day !== geoClockInMYT() ||
-
-      session.clockInDeclinedDay !==
-        geoClockInMYT() ||
-
-      display.records.today?.data ||
-
-      session.caseRecord ||
-
-      session.caseEnding ||
-
-      display.manualClockOutBusy
-
-    ) {
-
-      showToast(
-        'Status kehadiran telah berubah. Sila semak semula.',
-        'warning'
-      );
-
-      return;
-
-    }
-
-
-    // ==========================================
-    // RESET PILIHAN TIDAK BERTUGAS
-    // ==========================================
-
-    saveGeoClockInDecline(
-
-      session,
-
-      ''
-
-    );
-
-
-    // BATALKAN SEBARANG PERSETUJUAN LAMA
-
-    session.clockInConsent = null;
-
-
-    // RESET SEMAKAN GPS ASAL
-
-    session.processed = '';
-
-    session.candidate = null;
-
-    session.candidateAt = 0;
-
-    session.retryAfter = 0;
-
-
-    // JANGAN TERUS REKOD CLOCK IN
-    // BIARKAN SISTEM GPS ASAL MEMBUAT PENGESAHAN
-
-    setGeoAttendanceStatus(
-
-      'Lokasi diterima. ' +
-
-      'Sedang mengesahkan semula GPS...'
-
-    );
-
-
-    showToast(
-
-      'Sila tunggu popup pengesahan mula bertugas.',
-
-      'success'
-
-    );
-
-
-  } catch (error) {
-
-    console.error(
-      'Ralat pengesahan semula Clock In:',
-      error
-    );
-
-
-    if (!validGeoSession(session)) {
-
-      return;
-
-    }
-
-
-    if (error.code === 1) {
-
-      setGeoAttendanceStatus(
-        'Akses GPS tidak dibenarkan.'
-      );
-
-      showToast(
-        'Sila benarkan akses lokasi telefon.',
-        'danger'
-      );
-
-    } else {
-
-      setGeoAttendanceStatus(
-        'Gagal mendapatkan lokasi GPS.'
-      );
-
-      showToast(
-        'Gagal mendapatkan GPS. Sila cuba semula.',
-        'warning'
-      );
-
-    }
-
-
-  } finally {
-
-    session.retryClockInBusy = false;
-
-    session.busy = false;
-
-
-    // KEMAS KINI PAPARAN BUTANG
-
-    if (validAttendanceDisplaySession(display)) {
-
-      renderAttendanceDisplay(display);
-
-    }
-
-
-    // JALANKAN SEMULA GPS AUTOMATIK ASAL
-
-    if (
-
-      validGeoSession(session) &&
-
-      !session.clockInDeclinedDay
-
-    ) {
-
-      checkGeoAttendance(session);
-
-    }
-
-  }
-
-}
-
-
-// ==================================================
-// TAMAT MULA BERTUGAS SELEPAS PILIH TIDAK
-// ==================================================
-
-
-// HENTIKAN PENGESANAN GPS
-function stopGeoAttendance() {
-  // SEMBUNYIKAN MODAL DAN BUTANG RESPON KES
-  // TANPA MEMADAM PILIHAN RESPON KES STAFF
-
-    renderGeoCaseControls(null);
-
-
-  // SEMBUNYIKAN POPUP CLOCK IN
-
-  setGeoClockInPrompt(
-    geoAttendanceSession,
-    false
-  );
-
-
-  if (geoAttendanceSession) {
-
-    clearInterval(
-      geoAttendanceSession.timer
-    );
-
-    geoAttendanceSession = null;
-
-  }
-
-  const btn = document.getElementById(
-    'geo-attendance-button'
-  );
-
-  if (btn) {
-    btn.textContent = 'Aktifkan GPS';
-  }
-
-  setGeoAttendanceStatus(
-  'Pengesanan GPS tidak aktif.'
-);
-
-
-// KOSONGKAN PAPARAN JARAK GPS
-
-setGeoAttendanceDistance();
-
-
-}
-
-
-// AKTIFKAN / NYAHAKTIFKAN GPS
-function toggleGeoAttendance() {
-
-  if (currentUser?.role !== 'STAFF') return;
-
-  if (geoAttendanceSession) {
-
-    saveGeoPreference(currentUser.id, false);
-
-    stopGeoAttendance();
-
-  } else {
-
-    saveGeoPreference(currentUser.id, true);
-
-    startGeoAttendance();
-
-  }
-
-}
-
-
-// PAPAR PANEL GPS UNTUK STAFF SAHAJA
-function initGeoAttendance() {
-
-  stopGeoAttendance();
-
-  const panel = document.getElementById(
-    'geo-attendance-panel'
-  );
-
-  if (!panel) return;
-
-  const isStaff = currentUser?.role === 'STAFF';
-
-  panel.style.display =
-    isStaff ? 'block' : 'none';
-
-  if (!isStaff) return;
-
-  try {
-
-    if (
-      localStorage.getItem(
-        'hrms_gps_' + currentUser.id
-      ) === '1'
-    ) {
-
-      startGeoAttendance();
-
-    }
-
-  } catch (err) {
-    console.warn('GPS preference:', err);
-  }
-
-}
-
-
-// MULAKAN PENGESANAN AUTOMATIK
-function startGeoAttendance() {
-
-  if (currentUser?.role !== 'STAFF') return;
-
-  if (geoAttendanceSession) return;
-
-  if (!navigator.geolocation ||
-      !window.isSecureContext) {
-
-    setGeoAttendanceStatus(
-      'GPS memerlukan browser yang menyokong HTTPS.'
-    );
-
-    return;
-  }
-
-  const session = {
-
-  uid: currentUser.id,
-  busy: false,
-  candidate: null,
-  candidateAt: 0,
-  processed: '',
-  retryAfter: 0,
-  timer: null,
-
-   // STATUS RESPON KES SEDIA ADA
-
-  caseRecord: null,
-  caseResponding: false,
-  caseEnding: false,
-
-
-    // STATUS PENGESAHAN CLOCK IN
-
-  clockInPrompt: false,
-
-  clockInConsent: null,
-
-
-  // KAWAL BUTANG MULA BERTUGAS
-
-  retryClockInBusy: false,
-
-
-  // KEKALKAN PILIHAN TIDAK BERTUGAS
-
-  clockInDeclinedDay:
-    readGeoClockInDecline(currentUser.id)
-
-};
-
-  geoAttendanceSession = session;
-
-  document.getElementById(
-    'geo-attendance-button'
-  ).textContent = 'Hentikan GPS';
-
-  setGeoAttendanceStatus(
-    'Sedang mengesan lokasi GPS...'
-  );
-
-  session.timer = setInterval(
-    () => checkGeoAttendance(session),
-    GPS_INTERVAL
-  );
-
-  checkGeoAttendance(session);
-
-}
-
-
-// SEMAK KEDUDUKAN STAFF
-async function checkGeoAttendance(session) {
-
-  if (!validGeoSession(session) ||
-      session.busy) return;
-
-  session.busy = true;
-
-  try {
-
-    const position = await new Promise(
-      (resolve, reject) => {
-
-        navigator.geolocation.getCurrentPosition(
-          resolve,
-          reject,
-          {
-            enableHighAccuracy: true,
-            maximumAge: 0,
-            timeout: 12000
-          }
-        );
-
-      }
-    );
-
-    if (!validGeoSession(session)) return;
-
-    const accuracy = position.coords.accuracy;
-
-const distance = distanceFromOffice(
-  position.coords.latitude,
-  position.coords.longitude
-);
-
-
-// KEMAS KINI PAPARAN JARAK LIVE GPS
-
-setGeoAttendanceDistance(
-
-  distance,
-
-  accuracy,
-
-  position.timestamp
-
-);
-
-
-// TETAPKAN HAD KETEPATAN MENGIKUT KEDUDUKAN
-const allowedAccuracy =
-  distance <= OFFICE_RADIUS
-    ? GPS_CLOCK_IN_MAX_ACCURACY
-    : GPS_MAX_ACCURACY;
-
-// TOLAK BACAAN GPS TIDAK TEPAT
-if (
-  !Number.isFinite(accuracy) ||
-  !Number.isFinite(distance) ||
-  accuracy < 0 ||
-  accuracy > allowedAccuracy ||
-  Math.abs(Date.now() - position.timestamp) > 30000
-) {
-
-      session.candidate = null;
-
-      setGeoAttendanceStatus(
-        'Menunggu bacaan GPS yang lebih tepat.'
-      );
-
-      return;
-    }
-
-    let zone = null;
-
-    // DISAHKAN DALAM RADIUS BERDASARKAN
-// ANGGARAN JARAK GPS DAN HAD KETEPATAN CLOCK IN
-if (
-  distance <= OFFICE_RADIUS &&
-  accuracy <= GPS_CLOCK_IN_MAX_ACCURACY
-) {
-
-  zone = 'INSIDE';
-
-}
-
-    // DISAHKAN LUAR RADIUS
-    else if (distance - accuracy > OFFICE_RADIUS) {
-
-      zone = 'OUTSIDE';
-
-    }
-
-    // KEDUDUKAN BERHAMPIRAN SEMPADAN
-    if (!zone) {
-
-      session.candidate = null;
-
-      setGeoAttendanceStatus(
-        'Berhampiran sempadan pejabat. Menunggu pengesahan GPS.'
-      );
-
-      return;
-    }
-
-    const now = Date.now();
-
-    // PERLU DUA BACAAN YANG KONSISTEN
-    if (
-      session.candidate !== zone ||
-      now - session.candidateAt > 45000
-    ) {
-
-      session.candidate = zone;
-      session.candidateAt = now;
-
-      setGeoAttendanceStatus(
-        'Sedang mengesahkan kedudukan...'
-      );
-
-      return;
-    }
-
-    // MINIMUM 3 SAAT ANTARA DUA BACAAN GPS
-
-const minConfirmMs =
-  zone === 'INSIDE' ? 3000 : 10000;
-
-if (now - session.candidateAt < minConfirmMs) {
-
-  return;
-
-}
-
-        session.candidateAt = now;
-
-
-    // RESET PENGESAHAN CLOCK IN APABILA STAFF
-    // DISAHKAN KELUAR DARI RADIUS 30 METER
-
-    if (zone === 'OUTSIDE') {
-
-      if (session.clockInDeclinedDay) {
-
-        saveGeoClockInDecline(
-          session,
-          ''
-        );
-
-      }
-
-      session.clockInConsent = null;
-
-      setGeoClockInPrompt(
-        session,
-        false
-      );
-
-    }
-
-
-    // KEKALKAN PENGIRAAN TARIKH ASAL
-
-    const today = new Date(
-      now + 8 * 3600000
-    ).toISOString().slice(0, 10);
-
-    const eventKey = today + '_' + zone;
-
-    if (
-      session.processed === eventKey ||
-      now < session.retryAfter
-    ) return;
-
-    const message = await syncGeoAttendance(
-      session,
-      zone,
-      position.timestamp
-    );
-
-    if (!validGeoSession(session)) return;
-
-    session.processed = eventKey;
-
-    setGeoAttendanceStatus(message);
-
-  } catch (err) {
-
-  if (!validGeoSession(session)) return;
-
-  session.candidate = null;
-
-
-  // KOSONGKAN BACAAN JARAK APABILA BERLAKU RALAT
-
-  setGeoAttendanceDistance();
-
-
-  if (err.code === 1) {
-
-      saveGeoPreference(session.uid, false);
-
-      stopGeoAttendance();
-
-      setGeoAttendanceStatus(
-        'Akses lokasi ditolak. Sila benarkan GPS.'
-      );
-
-      return;
-
-    }
-
-    // CUBA SEMULA LEBIH CEPAT JIKA GPS GAGAL
-
-session.retryAfter = Date.now() + (
-  err.code === 2 || err.code === 3
-    ? 5000
-    : 60000
-);
-
-    console.error('Ralat GPS Attendance:', err);
-
-    setGeoAttendanceStatus(
-
-      err.code === 'permission-denied'
-
-        ? 'Akses Firebase ditolak. Semak Security Rules.'
-
-        : 'GPS atau sambungan terganggu. Sistem akan cuba semula.'
-
-    );
-
-  } finally {
-
-    session.busy = false;
-
-  }
-
-}
-
-
-// SIMPAN CLOCK IN / CLOCK OUT AUTOMATIK
-async function syncGeoAttendance(
-  session,
-  zone,
-  positionTime
-) {
-
-  const firebase = window.hrmsFirebase;
-
-  const {
-    doc,
-    runTransaction,
-    serverTimestamp
-  } = await import(
-    'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js'
-  );
-
-  if (!validGeoSession(session)) {
-
-    throw new Error('Sesi GPS tamat.');
-
-  }
-
-  const uid = session.uid;
-  const staffName = currentUser.name;
-
-  const today = new Date(
-    Date.now() + 8 * 3600000
-  ).toISOString().slice(0, 10);
-
-  const yesterday = new Date(
-    Date.now() + 8 * 3600000 - 86400000
-  ).toISOString().slice(0, 10);
-
-  const todayRef = doc(
-    firebase.db,
-    'attendance_records',
-    uid + '_' + today
-  );
-
-  const yesterdayRef = doc(
-    firebase.db,
-    'attendance_records',
-    uid + '_' + yesterday
-  );
-
-  const result = await runTransaction(
-
-    firebase.db,
-
-    async transaction => {
-
-      const todaySnap =
-        await transaction.get(todayRef);
-
-      const yesterdaySnap =
-        await transaction.get(yesterdayRef);
-
-      if (
-        !validGeoSession(session) ||
-        Date.now() - positionTime > 45000
-      ) {
-
-        throw new Error('Bacaan GPS telah tamat.');
-
-      }
-
-      // CARI REKOD CLOCK IN YANG MASIH AKTIF
-      const activeRecords = [
-        yesterdaySnap,
-        todaySnap
-      ].filter(snapshot =>
-
-        snapshot.exists() &&
-        snapshot.data().user_id === uid &&
-        snapshot.data().status === 'DALAM PROSES' &&
-        snapshot.data().clock_out_at === null
-
-      );
-
-      if (activeRecords.length > 1) {
-
-        return 'REVIEW';
-
-      }
-
-      const active = activeRecords[0];
-
-      if (active) {
-
-        const clockInTime =
-          active.data().clock_in_at?.toMillis?.();
-
-        if (
-          !Number.isFinite(clockInTime) ||
-          Date.now() - clockInTime >= 86400000
-        ) {
-
-          return 'REVIEW';
-
-        }
-
-      }
-
-      // STAFF BERADA DALAM KAWASAN PEJABAT
-      if (zone === 'INSIDE') {
-
-        if (active) return 'IN_ALREADY';
-
-                // HALANG CLOCK IN BERULANG PADA HARI SAMA
-
-        if (todaySnap.exists()) {
-
-          return 'COMPLETED';
-
-        }
-
-
-        // ==================================================
-        // WAJIB PENGESAHAN YA SEBELUM CLOCK IN
-        // ==================================================
-
-        const consent = session.clockInConsent;
-
-        if (
-
-          !consent ||
-
-          consent.day !== today ||
-
-          Date.now() > consent.expires ||
-
-          positionTime < consent.issuedAt
-
-        ) {
-
-          return 'ASK_IN';
-
-        }
-
-
-        // STAFF TELAH MENEKAN YA
-        // DAN GPS TELAH DISAHKAN SEMULA
-
-        transaction.set(todayRef, {
-
-          user_id: uid,
-
-          staff_name: staffName,
-
-          date: today,
-
-          clock_in_at: serverTimestamp(),
-
-          clock_out_at: null,
-
-          status: 'DALAM PROSES',
-
-          method: 'FIREBASE'
-
-        });
-
-        return 'CLOCK_IN';
-
-      }
-
-   // STAFF BERADA DI LUAR KAWASAN PEJABAT
-
-if (zone === 'OUTSIDE') {
-
-  // JIKA TIADA SYIF AKTIF, JANGAN PAPAR SOALAN
-
-  if (!active) return 'OUT_ALREADY';
-
-
-  // JANGAN TERUS CLOCK OUT
-
-  // HANTAR MAKLUMAT REKOD UNTUK PENGESAHAN STAFF
-
-  return {
-
-    type: 'ASK_EXIT',
-
-    record: {
-
-      id: active.id,
-
-      clockIn: active.data().clock_in_at.toMillis()
-
-    }
-
-  };
-
-}
-
-      return 'WAIT';
-
-    }
-
-  );
-
-  if (!validGeoSession(session)) {
-
-    return 'Sesi GPS telah tamat.';
-
-  }
-
-
-    // PAPARKAN SOALAN RESPON KES
-
-if (result?.type === 'ASK_EXIT') {
-
-  return showGeoCaseDecision(
-
-    session,
-
-    result.record
-
-  );
-
-}
-
-
-// RESET STATUS RESPON KES APABILA STAFF
-// KEMBALI KE PEJABAT ATAU TIADA SYIF AKTIF
-
-if (
-
-  zone === 'INSIDE' ||
-
-  result === 'OUT_ALREADY' ||
-
-  result === 'REVIEW'
-
-) {
-
-  clearGeoCaseResponse(session);
-
-}
-
-
-// ==================================================
-// PAPARKAN POPUP PENGESAHAN CLOCK IN
-// ==================================================
-
-if (result === 'ASK_IN') {
-
-  session.clockInConsent = null;
-
-
-  // STAFF SUDAH MEMILIH TIDAK BERTUGAS
-
-  if (
-
-    session.clockInDeclinedDay ===
-      geoClockInMYT()
-
-  ) {
-
-    setGeoClockInPrompt(
-      session,
-      false
-    );
-
-    return (
-
-      'TIDAK BERTUGAS — Tiada rekod kehadiran baharu dibuat.'
-
-    );
-
-  }
-
-
-  // STAFF BELUM MEMBUAT PILIHAN
-
-  setGeoClockInPrompt(
-    session,
-    true
-  );
-
-  return (
-
-    'Dalam kawasan pejabat — Menunggu pengesahan mula bertugas.'
-
-  );
-
-}
-
-
-// SEMBUNYIKAN POPUP JIKA CLOCK IN SUDAH ADA
-// ATAU REKOD KEHADIRAN TELAH LENGKAP
-
-session.clockInConsent = null;
-
-setGeoClockInPrompt(
-  session,
-  false
-);
-
-
-// KEKALKAN FUNGSI CLOCK IN ASAL
-
-if (result === 'CLOCK_IN') {
-
-  showToast(
-    'CLOCK IN AUTOMATIK BERJAYA!',
-    'success'
-  );
-
-  return 'CLOCK IN BERJAYA — Dalam kawasan pejabat.';
-
-}
-  
-
-  if (result === 'CLOCK_OUT') {
-
-    showToast(
-      'CLOCK OUT AUTOMATIK BERJAYA!',
-      'success'
-    );
-
-    return 'CLOCK OUT BERJAYA — Di luar kawasan pejabat.';
-
-  }
 
 // GPS FIREBASE STAFF HRMS — ganti blok lama dalam script biasa
 let gpsAccount = null;
@@ -10382,7 +8336,7 @@ addCell(
           tbody.appendChild(tr);
         });
 
-        lucide.createIcons();
+        window.lucide?.createIcons?.();
 
       } catch (err) {
         console.error('Ralat Dashboard Firestore:', err);
@@ -10572,7 +8526,7 @@ async function openLeaveRecord(requestId, mode = 'VIEW') {
       'modal-leave-record'
     ).classList.add('show');
 
-    lucide.createIcons();
+    window.lucide?.createIcons?.();
 
   } catch (err) {
 
@@ -11045,7 +8999,7 @@ tr.appendChild(actionTd);
 tbody.appendChild(tr);
         });
 
-        lucide.createIcons();
+        window.lucide?.createIcons?.();
 
       } catch (err) {
         console.error('Ralat Status Cuti Firebase:', err);
@@ -11747,7 +9701,7 @@ async function loadSupervisorApprovalData() {
       tbody.appendChild(tr);
     });
 
-    lucide.createIcons();
+    window.lucide?.createIcons?.();
 
   } catch (err) {
     console.error('Ralat Kelulusan Firebase:', err);
@@ -13091,7 +11045,7 @@ async function openAdminEntitlementModal(staff, mode) {
     'modal-admin-entitlement'
   ).classList.add('show');
 
-  lucide.createIcons();
+  window.lucide?.createIcons?.();
 
   try {
 
@@ -13619,7 +11573,7 @@ tr.appendChild(actionTd);
 tbody.appendChild(tr);
     });
 
-    lucide.createIcons();
+    window.lucide?.createIcons?.();
 
   } catch (err) {
 
@@ -14390,7 +12344,7 @@ async function linkGoogleCurrentUser() {
         <span>${message}</span>
       `;
       container.appendChild(toast);
-      lucide.createIcons();
+      window.lucide?.createIcons?.();
 
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -14437,11 +12391,80 @@ async function linkGoogleCurrentUser() {
       }
     });
 
-    window.onload = function () {
-  startLiveClock();
-  checkActiveSession();
-  lucide.createIcons();
-};
+    // ==================================================
+// PERMULAAN SISTEM STAFF HRMS
+// ==================================================
+
+document.addEventListener(
+  'DOMContentLoaded',
+  async function () {
+
+    console.log('STAFF HRMS sedang dimulakan...');
+
+    // AKTIFKAN JAM DIGITAL
+
+    try {
+
+      startLiveClock();
+
+    } catch (error) {
+
+      console.error('Ralat jam digital:', error);
+
+    }
+
+    // AKTIFKAN IKON
+
+    try {
+
+      window.lucide?.createIcons?.();
+
+    } catch (error) {
+
+      console.warn('Ralat Lucide Icons:', error);
+
+    }
+
+    // SEMAK SAMBUNGAN FIREBASE
+
+    if (
+      !window.hrmsFirebase?.auth ||
+      !window.hrmsFirebase?.db
+    ) {
+
+      console.error('Firebase gagal dimuatkan.');
+
+      showToast(
+        'Firebase gagal dimuatkan. Semak sambungan internet.',
+        'danger'
+      );
+
+      return;
+
+    }
+
+    // PULIHKAN SESI PENGGUNA
+
+    try {
+
+      await checkActiveSession();
+
+    } catch (error) {
+
+      console.error(
+        'Ralat permulaan HRMS:',
+        error
+      );
+
+    }
+
+  },
+  { once: true }
+);
+
+// ==================================================
+// TAMAT PERMULAAN SISTEM STAFF HRMS
+// ==================================================
   </script>
 
 <!-- JAVASCRIPT BORANG TUNTUTAN CREW GANTIAN -->
