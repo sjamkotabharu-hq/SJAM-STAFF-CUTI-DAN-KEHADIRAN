@@ -4450,8 +4450,8 @@ const GPS_MAX_ACCURACY = 15;
 // KETEPATAN GPS UNTUK CLOCK IN
 const GPS_CLOCK_IN_MAX_ACCURACY = 25;
 
-// SELANG BACAAN GPS
-const GPS_INTERVAL = 15000;
+// SEMAK GPS SETIAP 4 SAAT
+const GPS_INTERVAL = 4000;
 
 let geoAttendanceSession = null;
 
@@ -4536,7 +4536,12 @@ function setGeoAttendanceDistance(
 
   // KUNING - GPS BELUM CUKUP TEPAT
 
-  if (accuracy > GPS_MAX_ACCURACY) {
+  const displayAccuracyLimit =
+  distance <= OFFICE_RADIUS
+    ? GPS_CLOCK_IN_MAX_ACCURACY
+    : GPS_MAX_ACCURACY;
+
+if (accuracy > displayAccuracyLimit) {
 
     el.style.color = '#92400e';
 
@@ -5775,11 +5780,16 @@ if (
       return;
     }
 
-    if (now - session.candidateAt < 10000) {
+    // MINIMUM 3 SAAT ANTARA DUA BACAAN GPS
 
-      return;
+const minConfirmMs =
+  zone === 'INSIDE' ? 3000 : 10000;
 
-    }
+if (now - session.candidateAt < minConfirmMs) {
+
+  return;
+
+}
 
         session.candidateAt = now;
 
@@ -5859,7 +5869,13 @@ if (
 
     }
 
-    session.retryAfter = Date.now() + 60000;
+    // CUBA SEMULA LEBIH CEPAT JIKA GPS GAGAL
+
+session.retryAfter = Date.now() + (
+  err.code === 2 || err.code === 3
+    ? 5000
+    : 60000
+);
 
     console.error('Ralat GPS Attendance:', err);
 
@@ -11781,12 +11797,8 @@ async function linkGoogleCurrentUser() {
 <!-- FUNGSI SIMPAN DAN MUAT REKOD FIREBASE -->
 <script src="./borang-tuntutan-firebase.js?v=2" defer></script>
 
-<!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL -->
-
-<script src="./jadual-bertugas.js?v=1" defer></script>
 <!-- JAVASCRIPT MODUL JADUAL BERTUGAS DIGITAL SJAM -->
 
 <script src="./jadual-bertugas.js?v=1" defer></script>
-
 </body>
 </html>
