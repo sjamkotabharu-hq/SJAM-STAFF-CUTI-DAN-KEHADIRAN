@@ -397,11 +397,31 @@ dialog p {
 
     </div>
 
-    <div id="distanceDisplay" class="info">
+<!-- PAPARAN LOKASI GPS AKTIF -->
 
-      Jarak dari pejabat: —
+<div
+  id="activeLocation"
+  class="info"
+  style="
+    background:#eff6ff;
+    border:1px solid #93c5fd;
+    color:#1e3a8a;
+    font-weight:bold;
+    line-height:1.8;
+  "
+>
 
-    </div>
+  📍 Memuatkan lokasi GPS...
+
+</div>
+
+<!-- PAPARAN JARAK GPS -->
+
+<div id="distanceDisplay" class="info">
+
+  Jarak dari lokasi aktif: —
+
+</div>
 
     <div id="accuracyDisplay" class="info">
 
@@ -675,8 +695,43 @@ dialog p {
 // TIADA FIREBASE, LOGIN ATAU REKOD SEBENAR
 // =========================================
 
-const OFFICE_LAT = 6.0306875;
-const OFFICE_LNG = 102.2409375;
+// =========================================
+// TETAPAN LOKASI GPS UJIAN SJAM HOTSPOT
+// =========================================
+
+// true  = LOKASI UJIAN SEMENTARA
+// false = LOKASI PEJABAT SEBENAR
+
+const GUNA_LOKASI_UJIAN = true;
+
+
+// LOKASI PEJABAT SEBENAR
+// 26JR+79 Kota Bharu, Kelantan, Malaysia
+
+const LOKASI_ASAL_LAT = 6.0306875;
+const LOKASI_ASAL_LNG = 102.2409375;
+
+
+// LOKASI UJIAN SEMENTARA
+// 36XW+2J Kota Bharu, Kelantan, Malaysia
+
+const LOKASI_UJIAN_LAT = 6.0975625;
+const LOKASI_UJIAN_LNG = 102.2465625;
+
+
+// PEMILIHAN LOKASI GPS AUTOMATIK
+
+const OFFICE_LAT = GUNA_LOKASI_UJIAN
+  ? LOKASI_UJIAN_LAT
+  : LOKASI_ASAL_LAT;
+
+const OFFICE_LNG = GUNA_LOKASI_UJIAN
+  ? LOKASI_UJIAN_LNG
+  : LOKASI_ASAL_LNG;
+
+// =========================================
+// TAMAT TETAPAN LOKASI GPS
+// =========================================
 
 const OFFICE_RADIUS = 30;
 
@@ -1963,10 +2018,76 @@ document.addEventListener(
 );
 
 // =========================================
+// PAPAR LOKASI GPS YANG SEDANG DIGUNAKAN
+// =========================================
+
+const namaLokasiAktif = GUNA_LOKASI_UJIAN
+  ? '36XW+2J Kota Bharu, Kelantan'
+  : '26JR+79 Kota Bharu, Kelantan';
+
+const statusLokasiAktif = GUNA_LOKASI_UJIAN
+  ? '🧪 LOKASI UJIAN SEMENTARA'
+  : '🏢 LOKASI PEJABAT SEBENAR';
+
+const lokasiElement = $('activeLocation');
+
+if (lokasiElement) {
+
+  lokasiElement.innerHTML = `
+
+    ${statusLokasiAktif}
+
+    <br>
+
+    📍 ${namaLokasiAktif}
+
+    <br>
+
+    Latitude: ${OFFICE_LAT}
+
+    <br>
+
+    Longitude: ${OFFICE_LNG}
+
+    <br>
+
+    Radius: ${OFFICE_RADIUS} meter
+
+    <br>
+
+    <a
+      href="https://www.google.com/maps?q=${OFFICE_LAT},${OFFICE_LNG}"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="
+        color:#2563eb;
+        font-weight:bold;
+        display:inline-block;
+        margin-top:8px;
+      "
+    >
+
+      🗺️ BUKA GOOGLE MAPS
+
+    </a>
+
+  `;
+
+}
+
+// =========================================
 // MULAKAN PAPARAN
 // =========================================
 
 addLog('Mod ujian aktif tanpa Firebase.');
+
+addLog(
+  'Lokasi aktif: ' + namaLokasiAktif
+);
+
+addLog(
+  'Radius GPS: ' + OFFICE_RADIUS + ' meter.'
+);
 
 tick();
 
