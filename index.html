@@ -2476,7 +2476,9 @@ TAMAT TUGAS / CLOCK OUT
             <i data-lucide="calendar-check" style="width: 22px; height: 22px;"></i>
           </div>
         </div>
-        <div class="stat-footer">Tahun Semasa: 2026</div>
+        <div class="stat-footer" id="dashboard-current-year">
+  Tahun Semasa: —
+</div>
       </div>
 
 <div class="stat-card">
@@ -4950,6 +4952,13 @@ async function startStaffLeaveRealtimeListener() {
     // Setup Antara Muka Pengguna Berdasarkan Peranan
     function setupUserInterface() {
       if (!currentUser) return;
+		// PAPAR TAHUN SEMASA MALAYSIA
+
+document.getElementById(
+  'dashboard-current-year'
+).textContent =
+  'Tahun Semasa: ' +
+  attendanceDisplayMYT().slice(0, 4);
 
       document.getElementById('sidebar-name').textContent = currentUser.name;
       document.getElementById('sidebar-role').textContent = currentUser.role;
@@ -4965,6 +4974,8 @@ document.getElementById('prof-name').value = currentUser.name;
 document.getElementById('prof-email').value = currentUser.email;
 document.getElementById('prof-phone').value = currentUser.phone || '';
 document.getElementById('prof-role').value = currentUser.role;
+		document.getElementById('prof-dept').value =
+  currentUser.department || 'Belum ditetapkan';
 
       // Kawalan Menu Navigasi Berdasarkan Role
       const isSupervisor = currentUser.role === 'SUPERVISOR' || currentUser.role === 'ADMIN';
@@ -5401,7 +5412,9 @@ if (accuracy > displayAccuracyLimit) {
 
   else if (
 
-    distance + accuracy <= OFFICE_RADIUS
+    distance <= OFFICE_RADIUS &&
+
+    accuracy <= GPS_CLOCK_IN_MAX_ACCURACY
 
   ) {
 
@@ -7937,7 +7950,9 @@ if (currentUser.role === 'ADMIN') {
     // PAPAR JUMLAH KREW DAN PERMOHONAN
     document.getElementById(
       'admin-dash-total-staff'
-    ).textContent = staffList.length;
+    ).textContent = staffList.filter(
+  staff => staff.is_active === true
+).length;
 
     document.getElementById(
       'admin-dash-pending'
