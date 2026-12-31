@@ -4712,10 +4712,14 @@ async function logout() {
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js'
     );
 
-    // HENTIKAN SISTEM KEHADIRAN GPS
-stopGeoAttendance();
+    // HENTIKAN GPS DAN FIREBASE LISTENER
+// TANPA MEMADAM TETAPAN GPS DALAM FIREBASE
+
+disconnectGpsAccount();
+
 
 // TAMATKAN SESI FIREBASE
+
 await signOut(firebase.auth);
 
     // HENTIKAN FIREBASE REAL-TIME
@@ -7534,29 +7538,465 @@ if (result === 'CLOCK_IN') {
 
   }
 
-  const messages = {
-
-    IN_ALREADY:
-      'Sedang bertugas — Clock In telah direkodkan.',
-
-    OUT_ALREADY:
-      'Di luar kawasan pejabat — Tiada syif aktif.',
-
-    COMPLETED:
-      'Rekod kehadiran hari ini telah lengkap.',
-
-    REVIEW:
-      'Rekod kehadiran perlu disemak oleh ADMIN.',
-
-    WAIT:
-      'Menunggu pengesahan GPS.'
-
-  };
-
-  return messages[result] || messages.WAIT;
-
+// GPS FIREBASE STAFF HRMS — ganti blok lama dalam script biasa
+let gpsAccount = null;
+const gpsSDK = () => import('https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js');
+function geoClockInMYT() { return attendanceDisplayMYT(); }
+function gpsValid(a) {
+  return !!a && gpsAccount === a && currentUser?.role === 'STAFF' &&
+    currentUser.id === a.uid && window.hrmsFirebase?.auth?.currentUser?.uid === a.uid;
+}
+function gpsRef(a, collection, id) {
+  return a.sdk.doc(a.db, collection, id);
+}
+function gpsButton() { return document.getElementById('geo-attendance-button'); }
+function gpsError(e) {
+  console.warn('GPS HRMS', e?.code || 'semak sambungan');
+  return e?.code === 'permission-denied' ? 'Akses Firebase ditolak. Semak Rules dan akaun STAFF.' :
+    'Pengesahan gagal. Semak internet dan status Firebase sebelum mencuba lagi.';
+}
+function gpsRender() {
+  if (attendanceDisplaySession && validAttendanceDisplaySession(attendanceDisplaySession))
+    renderAttendanceDisplay(attendanceDisplaySession);
+}
+function sameGeoCaseRecord(a,b) {
+  return !!a && !!b && a.id === b.id && a.clockIn === b.clockIn;
+}
+function renderGeoCaseControls(s) {
+  const yes = !!s?.caseRecord && s.caseResponding;
+  const pending = !!s?.caseRecord && !s.caseResponding;
+  document.getElementById('geo-case-status').style.display = yes ? 'block' : 'none';
+  document.getElementById('geo-case-clock-out').style.display = yes ? 'inline-flex' : 'none';
+  document.getElementById('modal-geo-case').classList.toggle('show',pending);
+  for (const id of ['btn-geo-case-yes','btn-geo-case-no','geo-case-clock-out'])
+    document.getElementById(id).disabled = !!s?.caseEnding;
+}
+function clearGeoCaseResponse(s) {
+  if (!s) return;
+  s.caseRecord = null;
+  s.caseResponding = false;
+  renderGeoCaseControls(s);
+}
+function setGeoClockInPrompt(s, visible) {
+  if (s) s.clockInPrompt = visible;
+  document.getElementById('modal-geo-clock-in').classList.toggle('show',visible);
+}
+function stopGeoAttendance() {
+  const s = geoAttendanceSession;
+  geoAttendanceSession = null;
+  if (s) {
+    clearInterval(s.timer);
+    s.off.forEach(fn => fn());
+  }
+  setGeoClockInPrompt(s,false);
+  renderGeoCaseControls(null);
+  gpsButton().textContent = 'Aktifkan GPS';
+  setGeoAttendanceStatus('Pengesanan GPS tidak aktif.');
+  setGeoAttendanceDistance();
+}
+function disconnectGpsAccount() {
+  const a = gpsAccount;
+  gpsAccount = null;
+  a?.unsubscribe?.();
+  stopGeoAttendance();
+}
+async function initGeoAttendance() {
+  disconnectGpsAccount();
+  const staff = currentUser?.role === 'STAFF';
+  document.getElementById('geo-attendance-panel').style.display = staff ? 'block' : 'none';
+  if (!staff) return;
+  const a = gpsAccount = {uid:currentUser.id,db:window.hrmsFirebase.db,blocked:false};
+  gpsButton().disabled = true;
+  try {
+    a.sdk = await gpsSDK();
+    if (!gpsValid(a)) return;
+    gpsButton().disabled = false;
+    a.ref = gpsRef(a,'gps_settings',a.uid);
+    a.unsubscribe = a.sdk.onSnapshot(a.ref,{includeMetadataChanges:true},snap => {
+      if (!gpsValid(a) || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+      a.enabled = snap.data()?.enabled === true;
+      if (a.saving) return;
+      if (a.enabled && !a.blocked) startGeoAttendance();
+      if (!a.enabled && geoAttendanceSession) stopGeoAttendance();
+    },e => {
+      if (gpsValid(a)) {
+        stopGeoAttendance();
+        a.blocked = true;
+        setGeoAttendanceStatus(gpsError(e) + ' Muat semula halaman.');
+      }
+    });
+  } catch(e) {
+    if (gpsValid(a)) setGeoAttendanceStatus(gpsError(e) + ' Muat semula halaman.');
+  }
+}
+async function setGpsEnabled(a,enabled) {
+  if (!gpsValid(a) || !a.ref || a.saving) return;
+  a.saving = true;
+  gpsButton().disabled = true;
+  a.blocked = !enabled;
+  if (!enabled) stopGeoAttendance();
+  try {
+    await a.sdk.runTransaction(a.db,async tx => {
+      await tx.get(a.ref);
+      if (!gpsValid(a)) throw Error();
+      tx.set(a.ref,{enabled,updated_at:a.sdk.serverTimestamp()});
+    });
+    if (!gpsValid(a)) return;
+    if (enabled) startGeoAttendance();
+    else setGeoAttendanceStatus('GPS dihentikan. Tetapan disimpan dalam Firebase.');
+  } catch(e) {
+    if (!gpsValid(a)) return;
+    a.blocked = true;
+    setGeoAttendanceStatus((enabled ? 'GPS belum diaktifkan. ' :
+      'GPS berhenti di sini sahaja. Tetapan lama mungkin aktif semula selepas muat semula. ') + gpsError(e));
+  } finally {
+    a.saving = false;
+    if (gpsValid(a)) gpsButton().disabled = false;
+  }
+}
+function toggleGeoAttendance() {
+  return setGpsEnabled(gpsAccount,!geoAttendanceSession);
+}
+function gpsInvalidate(s) {
+  s.version++;
+  s.processed = '';
+  s.candidate = null;
+  s.retryAfter = 0;
+}
+function gpsWatch(s) {
+  const a = s.account;
+  s.off.forEach(fn => fn());
+  s.off = [];
+  const day = s.day = geoClockInMYT();
+  s.clockInDeclinedDay = '';
+  s.clockInConsent = null;
+  setGeoClockInPrompt(s,false);
+  clearGeoCaseResponse(s);
+  gpsInvalidate(s);
+  function watch(col,d) {
+    const id = s.uid + '_' + d;
+    let last;
+    s.off.push(a.sdk.onSnapshot(gpsRef(a,col,id),{includeMetadataChanges:true},snap => {
+      if (s !== geoAttendanceSession || s.day !== day || snap.metadata.fromCache ||
+          snap.metadata.hasPendingWrites) return;
+      const data = snap.data();
+      const key = JSON.stringify(data || null);
+      if (last === key) return;
+      const initial = last === undefined;
+      last = key;
+      if (!initial) gpsInvalidate(s);
+      if (col === 'attendance_declines') {
+        s.clockInDeclinedDay = data && !data.reset_at ? day : '';
+        if (s.clockInDeclinedDay) {
+          s.clockInConsent = null;
+          setGeoClockInPrompt(s,false);
+        }
+      } else if (col === 'attendance_records' && data) {
+        if (d === day || data.status === 'DALAM PROSES') {
+          s.clockInConsent = null;
+          setGeoClockInPrompt(s,false);
+        }
+        if (data.status === 'LENGKAP' && s.caseRecord?.id === id) clearGeoCaseResponse(s);
+      } else if (col === 'case_responses' && s.caseRecord?.id === id &&
+                 data?.clock_in_at?.toMillis() === s.caseRecord.clockIn) {
+        if (data.state === 'IDLE') clearGeoCaseResponse(s);
+        else {
+          s.caseResponding = data.state === 'RESPONDING';
+          renderGeoCaseControls(s);
+        }
+      }
+      gpsRender();
+    },e => {
+      if (s === geoAttendanceSession && s.day === day) {
+        gpsInvalidate(s);
+        setGeoAttendanceStatus(gpsError(e) + ' Muat semula untuk menyambung kemas kini langsung.');
+      }
+    }));
+  }
+  watch('attendance_declines',day);
+  for (const d of [day,attendanceDisplayMYT(1)]) {
+    watch('case_responses',d);
+    watch('attendance_records',d);
+  }
+}
+function startGeoAttendance() {
+  const a = gpsAccount;
+  if (!gpsValid(a) || geoAttendanceSession || a.blocked) return;
+  if (!navigator.geolocation || !window.isSecureContext) {
+    setGeoAttendanceStatus('GPS memerlukan HTTPS dan sokongan lokasi.');
+    return;
+  }
+  const s = geoAttendanceSession = {uid:a.uid,account:a,off:[],version:0,
+    busy:false,caseEnding:false,retryClockInBusy:false,candidateAt:0};
+  gpsButton().textContent = 'Hentikan GPS';
+  setGeoAttendanceStatus('Sedang mengesan lokasi GPS...');
+  gpsWatch(s);
+  s.timer = setInterval(() => checkGeoAttendance(s),GPS_INTERVAL);
+  checkGeoAttendance(s);
+}
+async function gpsFix(s) {
+  const p = await new Promise((ok,fail) => navigator.geolocation.getCurrentPosition(ok,fail,
+    {enableHighAccuracy:true,maximumAge:0,timeout:12000}));
+  if (!validGeoSession(s)) throw Error();
+  const distance = distanceFromOffice(p.coords.latitude,p.coords.longitude);
+  const accuracy = p.coords.accuracy;
+  const time = p.timestamp;
+  setGeoAttendanceDistance(distance,accuracy,time);
+  let zone = '';
+  if ([distance,accuracy,time].every(Number.isFinite) && accuracy >= 0 &&
+      Math.abs(Date.now()-time) <= 30000) {
+    if (distance <= OFFICE_RADIUS && accuracy <= GPS_CLOCK_IN_MAX_ACCURACY) zone='INSIDE';
+    else if (distance-accuracy > OFFICE_RADIUS && accuracy <= GPS_MAX_ACCURACY) zone='OUTSIDE';
+  }
+  return {zone,time,distance};
 }
 
+// Semua perubahan keputusan dan syif disemak semula oleh transaksi Firebase.
+async function gpsTransaction(s,action,time) {
+  const a = s.account, day = s.day, uid = s.uid;
+  const id = uid + '_' + day;
+  const prev = uid + '_' + attendanceDisplayMYT(1);
+  const ref = gpsRef(a,'attendance_records',id);
+  const decline = gpsRef(a,'attendance_declines',id);
+  const stamp = a.sdk.serverTimestamp;
+  const expected = s.caseRecord;
+  const consent = s.clockInConsent;
+  const check = () => {
+    if (!gpsValid(a) || !validGeoSession(s) || day !== geoClockInMYT() ||
+        (time != null && Math.abs(Date.now()-time)>45000)) throw Error();
+  };
+  return a.sdk.runTransaction(a.db,async tx => {
+    check();
+    const today = await tx.get(ref);
+    const yesterday = await tx.get(gpsRef(a,'attendance_records',prev));
+    const active = [today,yesterday].filter(x => x.exists() && x.data().user_id === uid &&
+      x.data().status === 'DALAM PROSES' && x.data().clock_out_at === null);
+    check();
+    if (active.length > 1) return 'REVIEW';
+    if (active.length) {
+      const shift = active[0], ts = shift.data().clock_in_at;
+      const clockIn = ts?.toMillis?.();
+      if (!Number.isFinite(clockIn) || Date.now()-clockIn >= 86400000) return 'REVIEW';
+      const record = {id:shift.id,clockIn};
+      if (action === 'NO' || action === 'RETRY') return 'IN_ALREADY';
+      const cr = gpsRef(a,'case_responses',shift.id);
+      const old = (await tx.get(cr)).data();
+      check();
+      const state = old?.clock_in_at?.isEqual(ts) ? old.state : 'IDLE';
+      function save(value) {
+        tx.set(cr,{user_id:uid,clock_in_at:ts,state:value,updated_at:stamp()});
+      }
+      if (action === 'END' || action === 'RESPOND') {
+        if (!sameGeoCaseRecord(record,expected) || !sameGeoCaseRecord(record,s.caseRecord) ||
+            state === 'IDLE' || (action === 'END' && state !== s.expectedState)) return 'CHANGED';
+        if (action === 'END') {
+          tx.update(shift.ref,{status:'LENGKAP',clock_out_at:stamp()});
+          return 'CLOCK_OUT';
+        }
+        if (state !== 'RESPONDING') save('RESPONDING');
+        return {record,responding:true};
+      }
+      if (action === 'INSIDE') {
+        if (state !== 'IDLE') save('IDLE');
+        return 'IN_ALREADY';
+      }
+      if (state === 'IDLE') save('PENDING');
+      return {record,responding:state === 'RESPONDING'};
+    }
+    if (action === 'END' || action === 'RESPOND') return 'CHANGED';
+    if (today.exists()) return 'COMPLETED';
+    const choice = (await tx.get(decline)).data();
+    check();
+    const declined = !!choice && !choice.reset_at;
+    if (action === 'NO') {
+      if (!declined) tx.set(decline,{user_id:uid,staff_name:currentUser.name,date:day,
+        status:'TIDAK BERTUGAS',declined_at:stamp()});
+      return 'DECLINED';
+    }
+    if (action === 'OUTSIDE' || action === 'RETRY') {
+      if (declined) tx.update(decline,{reset_at:stamp()});
+      return action === 'RETRY' ? 'RETRY' : 'OUT_ALREADY';
+    }
+    if (action !== 'INSIDE') throw Error();
+    if (declined) return 'DECLINED';
+    if (!consent || consent !== s.clockInConsent || consent.day !== day ||
+        Date.now()>consent.expires || time<consent.issuedAt) return 'ASK_IN';
+    tx.set(ref,{user_id:uid,staff_name:currentUser.name,date:day,clock_in_at:stamp(),
+      clock_out_at:null,status:'DALAM PROSES',method:'FIREBASE'});
+    return 'CLOCK_IN';
+  });
+}
+
+function gpsResult(s,r) {
+  s.clockInConsent = null;
+  setGeoClockInPrompt(s,r === 'ASK_IN');
+  if (r?.record) {
+    s.caseRecord = r.record;
+    s.caseResponding = r.responding;
+    renderGeoCaseControls(s);
+    setGeoAttendanceStatus(r.responding ? 'SEDANG RESPON KES — Kehadiran masih aktif.' :
+      'Menunggu pengesahan respon kes.');
+  } else {
+    clearGeoCaseResponse(s);
+    s.clockInDeclinedDay = r === 'DECLINED' ? s.day : '';
+    const messages = {
+      DECLINED:'TIDAK BERTUGAS — Tekan MULA BERTUGAS jika ingin Clock In.',
+      ASK_IN:'Dalam kawasan pejabat — Menunggu pengesahan mula bertugas.',
+      CLOCK_IN:'CLOCK IN BERJAYA — Dalam kawasan pejabat.',
+      IN_ALREADY:'Sedang bertugas — Clock In telah direkodkan.',
+      COMPLETED:'Rekod kehadiran hari ini telah lengkap.',
+      OUT_ALREADY:'Di luar kawasan pejabat — Tiada syif aktif.',
+      CLOCK_OUT:'CLOCK OUT BERJAYA — Tamat tugas.',
+      RETRY:'Lokasi diterima. Sedang mengesahkan semula GPS...',
+      CHANGED:'Status syif atau respon telah berubah. Semak semula.',
+      REVIEW:'Rekod kehadiran perlu disemak oleh ADMIN.'
+    };
+    setGeoAttendanceStatus(messages[r] || 'Menunggu semakan GPS.');
+    if (['CLOCK_IN','CLOCK_OUT','RETRY','DECLINED','CHANGED','REVIEW'].includes(r))
+      showToast(messages[r],['CHANGED','REVIEW'].includes(r) ? 'warning':'success');
+  }
+  gpsRender();
+}
+async function gpsFailure(s,e) {
+  if (s !== geoAttendanceSession) return;
+  gpsInvalidate(s);
+  setGeoAttendanceDistance();
+  if (e.code === 1) {
+    await setGpsEnabled(s.account,false);
+    if (gpsValid(s.account)) showToast('Akses lokasi ditolak. Sila benarkan GPS.','warning');
+    return;
+  }
+  const location = e.code === 2 || e.code === 3;
+  s.retryAfter = Date.now() + (location ? 5000 : 60000);
+  const msg = location ? 'Gagal mendapatkan GPS. Sila cuba semula.' : gpsError(e);
+  setGeoAttendanceStatus(msg);
+  if (s.clockInPrompt || s.caseRecord || s.retryClockInBusy) showToast(msg,'warning');
+}
+async function checkGeoAttendance(s) {
+  if (!s || !validGeoSession(s) || s.busy || attendanceDisplaySession?.manualClockOutBusy) return;
+  if (s.day !== geoClockInMYT()) gpsWatch(s);
+  s.busy = true;
+  try {
+    const p = await gpsFix(s);
+    if (!validGeoSession(s) || s.day !== geoClockInMYT()) return;
+    const now = Date.now(), z = p.zone;
+    if (!z) {
+      s.candidate = null;
+      setGeoAttendanceStatus('GPS belum cukup tepat atau berhampiran sempadan pejabat.');
+      return;
+    }
+    if (s.candidate !== z || now-s.candidateAt > 45000) {
+      s.candidate = z;
+      s.candidateAt = now;
+      s.firstTime = p.time;
+      setGeoAttendanceStatus('Sedang mengesahkan kedudukan...');
+      return;
+    }
+    if (now-s.candidateAt < (z === 'INSIDE' ? 3000:10000) || p.time <= s.firstTime) return;
+    s.candidateAt = now;
+    s.firstTime = p.time;
+    if (z === 'OUTSIDE') {
+      s.clockInConsent = null;
+      setGeoClockInPrompt(s,false);
+    }
+    const key = s.day+'_'+z;
+    if (s.processed === key || now < s.retryAfter) return;
+    const v = s.version;
+    const r = await gpsTransaction(s,z,p.time);
+    if (!validGeoSession(s) || s.day !== geoClockInMYT()) return;
+    if (s.version === v) s.processed = key;
+    if (v === s.version || r === 'CLOCK_IN' || r?.record) gpsResult(s,r);
+  } catch(e) {
+    if (validGeoSession(s)) await gpsFailure(s,e);
+  } finally { s.busy = false; }
+}
+async function gpsAction(action) {
+  const s = geoAttendanceSession;
+  const d = attendanceDisplaySession;
+  if (!s || !validGeoSession(s) || s.day !== geoClockInMYT()) {
+    showToast('Semak sesi dan aktifkan GPS dahulu.','warning');
+    return;
+  }
+  if (s.busy || d?.manualClockOutBusy) {
+    showToast('Semakan sedang berjalan. Sila tekan semula sebentar lagi.','warning');
+    return;
+  }
+  const isCase = action === 'END' || action === 'RESPOND';
+  if (isCase && !s.caseRecord) return;
+  if (action === 'NO' && !s.clockInPrompt) return;
+  if (action === 'RETRY') {
+    if (!d || !validAttendanceDisplaySession(d) || d.day !== s.day ||
+        s.clockInDeclinedDay !== s.day || s.caseRecord || s.clockInPrompt || s.clockInConsent ||
+        d.records.today?.data || ![d.records.today,d.records.yesterday].every(x =>
+          x?.ready && !x.pending && !x.cache && !x.error && x.data?.status !== 'DALAM PROSES')) {
+      showToast('Semak rekod kehadiran dan tunggu pengesahan Firebase.','warning');
+      return;
+    }
+  }
+  s.busy = true;
+  s.expectedState = s.caseResponding ? 'RESPONDING':'PENDING';
+  s.caseEnding = isCase;
+  s.retryClockInBusy = action === 'RETRY';
+  s.clockInConsent = null;
+  renderGeoCaseControls(s);
+  gpsRender();
+  let retry = false;
+  try {
+    let time;
+    if (s.retryClockInBusy) {
+      setGeoAttendanceStatus('Sedang menyemak lokasi untuk mula bertugas...');
+      const p = await gpsFix(s);
+      if (!validGeoSession(s)) return;
+      if (p.zone !== 'INSIDE') {
+        const msg = p.distance > OFFICE_RADIUS ? 'Sila masuk dalam radius 30 meter.' :
+          'GPS belum cukup tepat. Sila cuba semula.';
+        setGeoAttendanceStatus(msg);
+        showToast(msg,'warning');
+        return;
+      }
+      time = p.time;
+    }
+    const r = await gpsTransaction(s,action,time);
+    if (!validGeoSession(s) || s.day !== geoClockInMYT()) return;
+    gpsInvalidate(s);
+    gpsResult(s,r);
+    retry = r === 'RETRY';
+    if (action === 'RESPOND' && r?.responding)
+      showToast('Status respon kes disimpan. Anda masih bertugas.','success');
+  } catch(e) {
+    if (validGeoSession(s)) await gpsFailure(s,e);
+  } finally {
+    s.busy = s.caseEnding = s.retryClockInBusy = false;
+    if (geoAttendanceSession === s) {
+      renderGeoCaseControls(s);
+      gpsRender();
+      if (retry) checkGeoAttendance(s);
+    }
+  }
+}
+function answerGeoClockIn(yes) {
+  const s = geoAttendanceSession;
+  if (!s || !validGeoSession(s) || !s.clockInPrompt) return;
+  if (!yes) return gpsAction('NO');
+  if (s.busy) return showToast('GPS sedang disemak. Tekan semula sebentar lagi.','warning');
+  if (s.day !== geoClockInMYT() || s.caseRecord) return;
+  const now = Date.now();
+  gpsInvalidate(s);
+  s.clockInConsent = {day:s.day,issuedAt:now,expires:now+90000};
+  setGeoClockInPrompt(s,false);
+  setGeoAttendanceStatus('Pengesahan diterima. Sedang mengesahkan semula GPS...');
+  checkGeoAttendance(s);
+}
+document.getElementById('btn-geo-clock-in-yes').addEventListener('click',()=>answerGeoClockIn(true));
+document.getElementById('btn-geo-clock-in-no').addEventListener('click',()=>answerGeoClockIn(false));
+function retryGeoClockIn() { return gpsAction('RETRY'); }
+function confirmGeoCaseResponse() { return gpsAction('RESPOND'); }
+function finishGeoCaseDuty(askConfirmation=true) {
+  if (!geoAttendanceSession?.caseRecord || (askConfirmation && !geoAttendanceSession.caseResponding)) return;
+  if (confirm('Adakah anda pasti sudah tamat bertugas? Masa Clock Out akan direkodkan dalam Firebase.'))
+    return gpsAction('END');
+}
+// TAMAT GPS FIREBASE STAFF HRMS
 
 // SEMAK SEMULA GPS APABILA APLIKASI DIBUKA
 document.addEventListener(
