@@ -3328,34 +3328,240 @@ TAMAT TUGAS / CLOCK OUT
 <!-- TAMAT MODAL VIEW / EDIT REKOD CUTI -->
 
 <!-- 6. MODAL: RESET PASSWORD REQUEST -->
-  <div class="modal-backdrop" id="modal-reset-password">
-    <div class="modal-dialog" style="max-width: 440px;">
-      <div class="modal-header">
-        <h3 class="modal-title">Set Semula Kata Laluan</h3>
-        <button class="icon-btn" onclick="closeModal('modal-reset-password')" style="width: 32px; height: 32px;">
-          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
-        </button>
-      </div>
-      <form id="form-reset-password">
-        <div class="modal-body">
-          <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 16px;">
-            Masukkan emel berdaftar anda. Pautan untuk menetapkan semula kata laluan akan dihantar ke peti masuk emel anda.
-          </p>
-          <div class="form-group">
-            <label for="reset-email">Emel Berdaftar</label>
+<!-- FIREBASE AUTHENTICATION STAFF HRMS -->
 
-<input type="email" id="reset-email" class="form-control" placeholder="Masukkan emel anda" required>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-reset-password')">Tutup</button>
-          <button type="submit" class="btn btn-primary" id="btn-submit-reset">Hantar Pautan</button>
-        </div>
-      </form>
+<div
+  class="modal-backdrop"
+  id="modal-reset-password"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="reset-password-title"
+>
+
+  <div class="modal-dialog"
+       style="max-width:440px;">
+
+    <div class="modal-header">
+
+      <h3
+        class="modal-title"
+        id="reset-password-title"
+      >
+        Lupa Kata Laluan
+      </h3>
+
+      <button
+        type="button"
+        class="icon-btn"
+        onclick="closeModal('modal-reset-password')"
+        aria-label="Tutup"
+        style="width:32px;height:32px;"
+      >
+
+        <i data-lucide="x"
+           style="width:18px;height:18px;">
+        </i>
+
+      </button>
+
     </div>
+
+    <form id="form-reset-password"
+          style="overflow-y:auto;">
+
+      <div class="modal-body">
+
+        <!-- IKON KESELAMATAN -->
+
+        <div style="
+          width:76px;
+          height:76px;
+          margin:0 auto 18px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          border-radius:50%;
+          background:#eff6ff;
+          color:#2563eb;
+        ">
+
+          <i
+            data-lucide="key-round"
+            style="width:36px;height:36px;">
+          </i>
+
+        </div>
+
+        <h3 style="
+          font-size:19px;
+          font-weight:700;
+          color:#0f172a;
+          text-align:center;
+          margin-bottom:12px;
+        ">
+
+          Set Semula Kata Laluan
+
+        </h3>
+
+        <p style="
+          font-size:13px;
+          color:#64748b;
+          text-align:center;
+          line-height:1.7;
+          margin-bottom:20px;
+        ">
+
+          Masukkan emel yang digunakan semasa
+          pendaftaran akaun STAFF HRMS.
+
+          <br><br>
+
+          Jika emel tersebut berdaftar,
+          pautan untuk menetapkan kata laluan
+          baharu akan dihantar melalui emel.
+
+        </p>
+
+        <!-- INPUT EMEL -->
+
+        <div class="form-group">
+
+          <label for="reset-email">
+
+            Emel Berdaftar
+
+          </label>
+
+          <input
+            type="email"
+            id="reset-email"
+            class="form-control"
+            placeholder="contoh@gmail.com"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="254"
+            required
+          >
+
+        </div>
+
+        <!-- STATUS PENGHANTARAN -->
+
+        <div
+          id="reset-password-status"
+          role="status"
+          aria-live="polite"
+          style="
+            display:none;
+            padding:14px;
+            margin-bottom:16px;
+            border-radius:10px;
+            font-size:13px;
+            line-height:1.7;
+            white-space:pre-line;
+          "
+        ></div>
+
+        <!-- BUTANG HANTAR -->
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-block"
+          id="btn-submit-reset"
+          style="
+            padding:15px;
+            border-radius:12px;
+            font-weight:700;
+          "
+        >
+
+          <i
+            data-lucide="mail"
+            style="width:20px;height:20px;">
+          </i>
+
+          <span id="reset-button-label">
+
+            HANTAR PAUTAN RESET
+
+          </span>
+
+        </button>
+
+        <!-- MAKLUMAN KESELAMATAN -->
+
+        <div style="
+          background:#fffbeb;
+          border:1px solid #fde68a;
+          border-radius:10px;
+          padding:14px;
+          margin-top:18px;
+          color:#92400e;
+          font-size:12px;
+          line-height:1.7;
+        ">
+
+          <strong>Makluman Keselamatan</strong>
+
+          <br><br>
+
+          • Semak peti masuk dan folder Spam.
+
+          <br>
+
+          • Jangan kongsi pautan reset
+          dengan sesiapa.
+
+          <br>
+
+          • ADMIN tidak akan meminta
+          kata laluan anda.
+
+          <br>
+
+          • Hubungi ADMIN jika anda tidak
+          lagi mempunyai akses kepada emel.
+
+        </div>
+
+        <p style="
+          font-size:11px;
+          text-align:center;
+          color:#94a3b8;
+          margin-top:18px;
+          line-height:1.6;
+        ">
+
+          STAFF HRMS<br>
+          SJAM Hotspot Kota Bharu
+
+        </p>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-block"
+          onclick="closeModal('modal-reset-password')"
+        >
+
+          KEMBALI KE LOG MASUK
+
+        </button>
+
+      </div>
+
+    </form>
+
   </div>
 
-<!-- MODAL PENGURUSAN KELAYAKAN CUTI ADMIN -->
+</div>
+
+<!-- TAMAT MODAL RESET PASSWORD FIREBASE -->
 <div class="modal-backdrop" id="modal-admin-entitlement">
 
 <div class="modal-dialog" style="max-width:480px;">
@@ -3980,69 +4186,515 @@ if (info?.isNewUser === true) {
   }
 }
 
-    // Lupa Kata Laluan
-    function openResetPasswordModal() {
-      document.getElementById('modal-reset-password').classList.add('show');
+    // ==================================================
+// SISTEM LUPA KATA LALUAN STAFF HRMS
+// FIREBASE AUTHENTICATION
+// ==================================================
+
+let resetPasswordBusy = false;
+
+let resetPasswordCooldownUntil = 0;
+
+let resetPasswordTimer = null;
+
+
+// PAPAR STATUS RESET PASSWORD
+
+function showResetPasswordStatus(
+  message,
+  type = 'info'
+) {
+
+  const el = document.getElementById(
+    'reset-password-status'
+  );
+
+  if (!el) return;
+
+  const colors = {
+
+    success: {
+      background: '#ecfdf5',
+      border: '#86efac',
+      text: '#166534'
+    },
+
+    danger: {
+      background: '#fef2f2',
+      border: '#fecaca',
+      text: '#991b1b'
+    },
+
+    warning: {
+      background: '#fffbeb',
+      border: '#fde68a',
+      text: '#92400e'
+    },
+
+    info: {
+      background: '#eff6ff',
+      border: '#bfdbfe',
+      text: '#1e40af'
     }
 
+  };
 
-// LUPA KATA LALUAN - FIREBASE AUTHENTICATION
-document.getElementById('form-reset-password').addEventListener('submit', async (e) => {
+  const color = colors[type] || colors.info;
+
+  el.style.display = message
+    ? 'block'
+    : 'none';
+
+  el.style.background = color.background;
+
+  el.style.border =
+    '1px solid ' + color.border;
+
+  el.style.color = color.text;
+
+  el.textContent = message;
+
+}
+
+
+// ==================================================
+// KAWAL BUTANG HANTAR SEMULA
+// ==================================================
+
+function updateResetPasswordButton() {
+
+  const btn = document.getElementById(
+    'btn-submit-reset'
+  );
+
+  const label = document.getElementById(
+    'reset-button-label'
+  );
+
+  if (!btn || !label) return;
+
+
+  if (resetPasswordBusy) {
+
+    btn.disabled = true;
+
+    label.textContent = 'SEDANG MENGHANTAR...';
+
+    return;
+
+  }
+
+
+  const remaining = Math.max(
+
+    0,
+
+    Math.ceil(
+
+      (resetPasswordCooldownUntil - Date.now())
+      / 1000
+
+    )
+
+  );
+
+
+  if (remaining > 0) {
+
+    btn.disabled = true;
+
+    label.textContent =
+
+      'HANTAR SEMULA DALAM ' +
+
+      remaining +
+
+      ' SAAT';
+
+  } else {
+
+    btn.disabled = false;
+
+    label.textContent = 'HANTAR PAUTAN RESET';
+
+    if (resetPasswordTimer) {
+
+      clearInterval(resetPasswordTimer);
+
+      resetPasswordTimer = null;
+
+    }
+
+  }
+
+}
+
+
+// ==================================================
+// COUNTDOWN 60 SAAT
+// ==================================================
+
+function startResetPasswordCooldown() {
+
+  resetPasswordCooldownUntil =
+    Date.now() + 60000;
+
+  if (resetPasswordTimer) {
+
+    clearInterval(resetPasswordTimer);
+
+  }
+
+  updateResetPasswordButton();
+
+  resetPasswordTimer = setInterval(
+
+    updateResetPasswordButton,
+
+    1000
+
+  );
+
+}
+
+
+// ==================================================
+// BUKA POPUP LUPA KATA LALUAN
+// ==================================================
+
+function openResetPasswordModal() {
+
+  const modal = document.getElementById(
+    'modal-reset-password'
+  );
+
+  const emailInput = document.getElementById(
+    'reset-email'
+  );
+
+  const loginEmail = document.getElementById(
+    'login-email'
+  );
+
+  if (!modal || !emailInput) return;
+
+
+  // AMBIL EMEL DARIPADA BORANG LOGIN
+
+  if (!resetPasswordBusy &&
+      Date.now() >= resetPasswordCooldownUntil) {
+
+    emailInput.value =
+      loginEmail?.value.trim() || '';
+
+    showResetPasswordStatus('');
+
+  }
+
+
+  modal.classList.add('show');
+
+  updateResetPasswordButton();
+
+  window.lucide?.createIcons();
+
+  if (!resetPasswordBusy) {
+
+    emailInput.focus();
+
+  }
+
+}
+
+
+// ==================================================
+// HANTAR PAUTAN RESET MELALUI FIREBASE
+// ==================================================
+
+document.getElementById(
+  'form-reset-password'
+).addEventListener('submit', async (e) => {
 
   e.preventDefault();
 
-  const firebase = window.hrmsFirebase;
-  const email = document.getElementById('reset-email')
-    .value.trim().toLowerCase();
 
-  const btn = document.getElementById('btn-submit-reset');
+  // ELAKKAN PENGHANTARAN BERGANDA
+
+  if (resetPasswordBusy) return;
+
+  if (Date.now() < resetPasswordCooldownUntil) {
+
+    updateResetPasswordButton();
+
+    return;
+
+  }
+
+
+  const firebase = window.hrmsFirebase;
+
+  const emailInput = document.getElementById(
+    'reset-email'
+  );
+
+  const email = emailInput.value
+    .trim()
+    .toLowerCase();
+
+
+  // SEMAK SAMBUNGAN FIREBASE
 
   if (!firebase?.auth) {
-    showToast('Sambungan Firebase belum tersedia.', 'danger');
+
+    showResetPasswordStatus(
+
+      'Sambungan Firebase belum tersedia. ' +
+      'Sila muat semula halaman.',
+
+      'danger'
+
+    );
+
     return;
+
   }
 
-  if (!email) {
-    showToast('Sila masukkan emel berdaftar.', 'warning');
+
+  // SEMAK FORMAT EMEL
+
+  if (!email || !emailInput.checkValidity()) {
+
+    showResetPasswordStatus(
+
+      'Sila masukkan alamat emel yang sah.',
+
+      'warning'
+
+    );
+
+    emailInput.focus();
+
     return;
+
   }
 
-  btn.disabled = true;
-  btn.textContent = 'Menghantar...';
+
+  resetPasswordBusy = true;
+
+  emailInput.disabled = true;
+
+  updateResetPasswordButton();
+
+
+  showResetPasswordStatus(
+
+    'Sedang memproses permintaan melalui Firebase...',
+
+    'info'
+
+  );
+
+
+  // MESEJ YANG SAMA UNTUK MELINDUNGI
+  // MAKLUMAT PENDAFTARAN AKAUN
+
+  function showRequestAccepted() {
+
+    showResetPasswordStatus(
+
+      'PERMINTAAN DITERIMA\n\n' +
+
+      'Jika emel ini berdaftar dengan STAFF HRMS, ' +
+
+      'pautan tetapan semula kata laluan ' +
+
+      'akan dihantar ke emel tersebut.\n\n' +
+
+      '1. Buka aplikasi emel anda.\n' +
+
+      '2. Semak Inbox atau Spam.\n' +
+
+      '3. Tekan pautan reset yang diterima.\n' +
+
+      '4. Tetapkan kata laluan baharu.\n' +
+
+      '5. Log masuk semula ke STAFF HRMS.\n\n' +
+
+      'Jangan daftar akaun baharu.',
+
+      'success'
+
+    );
+
+
+    // KEKALKAN EMEL UNTUK LOGIN SEMULA
+
+    document.getElementById(
+      'login-email'
+    ).value = email;
+
+
+    // KOSONGKAN KATA LALUAN LAMA
+
+    document.getElementById(
+      'login-password'
+    ).value = '';
+
+
+    // TUNGGU 60 SAAT SEBELUM HANTAR SEMULA
+
+    startResetPasswordCooldown();
+
+  }
+
 
   try {
 
-    const { sendPasswordResetEmail } = await import(
+    const {
+
+      sendPasswordResetEmail
+
+    } = await import(
+
       'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js'
+
     );
 
-    await sendPasswordResetEmail(firebase.auth, email);
 
-    closeModal('modal-reset-password');
+    // HANTAR EMEL RESET RASMI FIREBASE
 
-    showToast(
-      'Jika emel berdaftar, pautan tetapan semula kata laluan akan dihantar.',
-      'success'
+    await sendPasswordResetEmail(
+
+      firebase.auth,
+
+      email
+
     );
 
-    document.getElementById('form-reset-password').reset();
+
+    showRequestAccepted();
+
 
   } catch (err) {
 
-    console.error('Ralat Reset Password Firebase:', err);
+    const code = err?.code || '';
 
-    showToast(
-      'Gagal menghantar permintaan: ' + err.message,
-      'danger'
+    console.error(
+      'Ralat reset kata laluan:',
+      code
     );
+
+
+    if (
+
+      code === 'auth/user-not-found' ||
+
+      code === 'auth/user-disabled'
+
+    ) {
+
+      // JANGAN DEDAHKAN STATUS AKAUN
+
+      showRequestAccepted();
+
+    }
+
+
+    else if (code === 'auth/invalid-email') {
+
+      showResetPasswordStatus(
+
+        'Format alamat emel tidak sah. ' +
+        'Sila semak semula.',
+
+        'warning'
+
+      );
+
+    }
+
+
+    else if (code === 'auth/too-many-requests') {
+
+      showResetPasswordStatus(
+
+        'Terlalu banyak permintaan telah dibuat. ' +
+
+        'Sila tunggu sebelum mencuba semula.',
+
+        'warning'
+
+      );
+
+      startResetPasswordCooldown();
+
+    }
+
+
+    else if (
+      code === 'auth/network-request-failed'
+    ) {
+
+      showResetPasswordStatus(
+
+        'Sambungan internet terganggu. ' +
+
+        'Sila semak internet dan cuba semula.',
+
+        'danger'
+
+      );
+
+    }
+
+
+    else if (
+      code === 'auth/operation-not-allowed'
+    ) {
+
+      showResetPasswordStatus(
+
+        'Perkhidmatan reset kata laluan ' +
+
+        'belum tersedia. Sila hubungi ADMIN.',
+
+        'danger'
+
+      );
+
+    }
+
+
+    else {
+
+      showResetPasswordStatus(
+
+        'Permintaan tidak dapat diproses. ' +
+
+        'Sila cuba semula atau hubungi ADMIN.',
+
+        'danger'
+
+      );
+
+    }
 
   } finally {
 
-    btn.disabled = false;
-    btn.textContent = 'Hantar Pautan';
+    resetPasswordBusy = false;
+
+    emailInput.disabled = false;
+
+    updateResetPasswordButton();
 
   }
+
 });
+
+
+// ==================================================
+// TAMAT SISTEM LUPA KATA LALUAN FIREBASE
+// ==================================================
 
    
 
