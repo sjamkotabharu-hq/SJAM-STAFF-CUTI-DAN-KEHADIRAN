@@ -606,6 +606,140 @@ body {
 
 /* TAMAT CSS BANNER */
 
+/* ==================================================
+   KAD UCAPAN SELAMAT DATANG STAFF
+   SJAM HOTSPOT KOTA BHARU
+   ================================================== */
+
+#staff-welcome-card {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #eff6ff 100%
+  );
+
+padding: 20px;
+  border-top: 1px solid #dbeafe;
+  border-left: 5px solid #2563eb;
+  overflow-wrap: anywhere;
+}
+
+#staff-welcome-card[hidden] {
+  display: none !important;
+}
+
+.staff-welcome-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.staff-welcome-icon {
+  font-size: 28px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+#staff-welcome-name {
+  font-size: clamp(18px, 4.5vw, 23px);
+  font-weight: 700;
+  color: #1e3a8a;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.staff-welcome-message {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.staff-welcome-appreciation {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.7;
+}
+
+.staff-welcome-organisation {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #dbeafe;
+  letter-spacing: 0.3px;
+}
+
+/* ==================================================
+   PERINGATAN CLOCK OUT STAFF
+   ================================================== */
+
+.staff-clockout-reminder {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 5px solid #dc2626;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.staff-reminder-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.staff-reminder-message {
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.staff-reminder-thanks {
+  color: #b91c1c;
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* PAPARAN TELEFON */
+
+@media (max-width: 600px) {
+
+#staff-welcome-card {
+    padding: 16px;
+  }
+
+.staff-welcome-icon {
+    font-size: 25px;
+  }
+
+.staff-welcome-message,
+  .staff-welcome-appreciation {
+    font-size: 12.5px;
+  }
+
+.staff-clockout-reminder {
+    padding: 14px;
+  }
+
+.staff-reminder-message {
+    font-size: 12.5px;
+  }
+
+}
+
+/* TAMAT KAD UCAPAN DAN PERINGATAN STAFF */
+
 /* Clock-in Panel */
     .clock-in-panel {
       background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
@@ -1739,18 +1873,70 @@ body {
 <main class="content-body">
 
 <!-- BANNER SELAMAT DATANG - DASHBOARD SAHAJA -->
+
 <div
   id="dashboard-welcome-banner"
   class="dashboard-welcome-banner"
   style="display: none;"
 >
-  <img
+
+<!-- KEKALKAN GAMBAR BANNER ASAL -->
+
+<img
     src="./banner-cuti-hrms.png"
     alt="Selamat Datang ke Sistem Pengurusan Cuti"
     loading="eager"
     decoding="async"
   >
+
+<!-- KAD UCAPAN KHAS STAFF -->
+
+<div id="staff-welcome-card" hidden>
+
+<div class="staff-welcome-heading">
+
+<span
+        class="staff-welcome-icon"
+        aria-hidden="true"
+      >
+        👋
+      </span>
+
+<h2 id="staff-welcome-name">
+        Selamat Datang!
+      </h2>
+
 </div>
+
+<p class="staff-welcome-message">
+
+<strong>Selamat bertugas!</strong>
+
+Semoga segala urusan anda
+      hari ini dipermudahkan.
+
+</p>
+
+<p class="staff-welcome-appreciation">
+
+Terima kasih atas dedikasi dan
+      komitmen anda dalam memberikan
+      perkhidmatan kepada masyarakat. ❤️
+
+</p>
+
+<div class="staff-welcome-organisation">
+
+SJAM HOTSPOT KOTA BHARU
+
+</div>
+
+</div>
+
+<!-- TAMAT KAD UCAPAN KHAS STAFF -->
+
+</div>
+
 <!-- TAMAT BANNER DASHBOARD -->
 
 <!-- MODULE: REALTIME CLOCK-IN BAR (Asia/Kuala_Lumpur) -->
@@ -1858,6 +2044,48 @@ CLOCK OUT
     margin-bottom:18px;
   "
 >
+
+<!-- ==========================================
+       PERINGATAN CLOCK OUT KHAS STAFF
+       ========================================== -->
+
+<div class="staff-clockout-reminder">
+
+<div class="staff-reminder-heading">
+
+<i
+        data-lucide="alert-triangle"
+        style="
+          width:20px;
+          height:20px;
+          flex-shrink:0;
+        "
+      ></i>
+
+PERINGATAN
+
+</div>
+
+<p class="staff-reminder-message">
+
+Sila pastikan anda
+
+<strong>CLOCK OUT</strong>
+
+setelah tamat bertugas dan sebelum
+      meninggalkan kawasan pejabat.
+
+</p>
+
+<p class="staff-reminder-thanks">
+
+Terima kasih atas kerjasama anda.
+
+</p>
+
+</div>
+
+<!-- TAMAT PERINGATAN CLOCK OUT STAFF -->
 
 <button
     type="button"
@@ -5598,8 +5826,65 @@ document.getElementById(
       document.getElementById('sidebar-role').textContent = currentUser.role;
       document.getElementById('sidebar-avatar').textContent = currentUser.name.charAt(0);
 
-      document.getElementById('dash-greeting').textContent = `Selamat Datang, ${currentUser.name}!`;
-      document.getElementById('dash-emp-subtext').textContent = `Emel: ${currentUser.email || '-'}`;
+      // ==================================================
+// UCAPAN SELAMAT DATANG KHAS STAFF
+// SJAM HOTSPOT KOTA BHARU
+// ==================================================
+
+const staffWelcomeCard = document.getElementById(
+  'staff-welcome-card'
+);
+
+const staffWelcomeName = document.getElementById(
+  'staff-welcome-name'
+);
+
+// AMBIL NAMA DARIPADA PROFIL FIREBASE SEDIA ADA
+
+const staffDisplayName =
+  String(currentUser.name || '').trim()
+  || 'Warga SJAM';
+
+
+// PAPARKAN KAD UCAPAN UNTUK STAFF SAHAJA
+
+if (staffWelcomeCard && staffWelcomeName) {
+
+  staffWelcomeCard.hidden =
+    currentUser.role !== 'STAFF';
+
+  staffWelcomeName.textContent =
+    `Selamat Datang, ${staffDisplayName}!`;
+
+}
+
+
+// KEKALKAN MAKLUMAT DASHBOARD ASAL
+// ELAKKAN UCAPAN SELAMAT DATANG BERGANDA
+
+document.getElementById(
+  'dash-greeting'
+).textContent =
+
+  currentUser.role === 'STAFF'
+
+    ? 'Ringkasan Cuti Anda'
+
+    : `Selamat Datang, ${currentUser.name}!`;
+
+
+// KEKALKAN PAPARAN EMEL ASAL
+
+document.getElementById(
+  'dash-emp-subtext'
+).textContent =
+
+  `Emel: ${currentUser.email || '-'}`;
+
+
+// ==================================================
+// TAMAT UCAPAN SELAMAT DATANG KHAS STAFF
+// ==================================================
 
       // Profil Form Populate
       
