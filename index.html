@@ -1908,22 +1908,84 @@ padding: 20px;
 
 </div>
 
+<!-- ==========================================
+     UCAPAN DINAMIK MENGIKUT STATUS KEHADIRAN
+     ========================================== -->
+
+<!-- SITUASI 1 - BELUM CLOCK IN -->
+
+<div id="welcome-before-clockin" hidden>
+
 <p class="staff-welcome-message">
 
-<strong>Selamat bertugas!</strong>
+Semoga anda berada dalam keadaan
+    sihat dan ceria hari ini. 😊
+
+</p>
+
+</div>
+
+<!-- SITUASI 2 - SEDANG BERTUGAS -->
+
+<div id="welcome-on-duty" hidden>
+
+<p class="staff-welcome-message">
+
+<strong style="color:#059669;">
+      Selamat bertugas!
+    </strong>
 
 Semoga segala urusan anda
-      hari ini dipermudahkan.
+    hari ini dipermudahkan.
 
 </p>
 
 <p class="staff-welcome-appreciation">
 
 Terima kasih atas dedikasi dan
-      komitmen anda dalam memberikan
-      perkhidmatan kepada masyarakat. ❤️
+    komitmen anda dalam memberikan
+    perkhidmatan kepada masyarakat. ❤️
 
 </p>
+
+</div>
+
+<!-- SITUASI 3 - SELEPAS CLOCK OUT -->
+
+<div id="welcome-after-clockout" hidden>
+
+<p class="staff-welcome-message">
+
+<strong style="color:#1e3a8a;">
+
+Terima kasih atas khidmat
+      bakti anda hari ini! ❤️
+
+</strong>
+
+</p>
+
+<p class="staff-welcome-appreciation">
+
+Setiap usaha dan pengorbanan anda
+amat dihargai.
+
+</p>
+
+<p class="staff-welcome-appreciation"
+     style="margin-top:8px;">
+
+Selamat berehat dan berhati-hati
+    dalam perjalanan pulang.
+
+Jumpa lagi pada tugasan
+    seterusnya! 😊
+
+</p>
+
+</div>
+
+<!-- TAMAT UCAPAN DINAMIK STAFF -->
 
 <div class="staff-welcome-organisation">
 
@@ -7214,6 +7276,150 @@ function renderAttendanceDisplay(session) {
       !entry.error
   );
 
+	// ==================================================
+// UCAPAN DINAMIK STAFF MENGIKUT STATUS KEHADIRAN
+// SJAM HOTSPOT KOTA BHARU
+// TIDAK MENGUBAH REKOD FIREBASE
+// ==================================================
+
+const welcomeBefore = document.getElementById(
+  'welcome-before-clockin'
+);
+
+const welcomeDuty = document.getElementById(
+  'welcome-on-duty'
+);
+
+const welcomeAfter = document.getElementById(
+  'welcome-after-clockout'
+);
+
+
+// PASTIKAN SEMUA ELEMEN UCAPAN TERSEDIA
+
+if (
+
+  welcomeBefore &&
+  welcomeDuty &&
+  welcomeAfter
+
+) {
+
+  // TETAPAN ASAL - PAPAR NAMA SAHAJA
+
+  let welcomeStatus = 'WAITING';
+
+
+  // GUNAKAN REKOD YANG DISAHKAN FIREBASE
+
+  if (
+
+    allConfirmed &&
+
+    currentUser?.role === 'STAFF'
+
+  ) {
+
+    // BELUM CLOCK IN
+
+    if (!record) {
+
+      welcomeStatus = 'BEFORE';
+
+    }
+
+
+    // SUDAH CLOCK IN DAN MASIH BERTUGAS
+
+    else if (
+
+      record.user_id === session.uid &&
+
+      record.status === 'DALAM PROSES' &&
+
+      record.clock_in_at &&
+
+      record.clock_out_at === null
+
+    ) {
+
+      welcomeStatus = 'DUTY';
+
+    }
+
+
+    // SUDAH BERJAYA CLOCK OUT
+
+    else if (
+
+      record.user_id === session.uid &&
+
+      record.status === 'LENGKAP' &&
+
+      record.clock_in_at &&
+
+      record.clock_out_at
+
+    ) {
+
+      welcomeStatus = 'AFTER';
+
+    }
+
+  }
+
+
+  // PAPARKAN UCAPAN MENGIKUT STATUS
+
+welcomeBefore.hidden =
+  welcomeStatus !== 'BEFORE';
+
+welcomeDuty.hidden =
+  welcomeStatus !== 'DUTY';
+
+welcomeAfter.hidden =
+  welcomeStatus !== 'AFTER';
+
+
+// TUKAR TAJUK NAMA MENGIKUT STATUS KEHADIRAN
+
+const welcomeNameElement = document.getElementById(
+  'staff-welcome-name'
+);
+
+if (welcomeNameElement) {
+
+  const staffName =
+    String(currentUser.name || '').trim()
+    || 'Warga SJAM';
+
+  const welcomeTitle =
+
+    welcomeStatus === 'BEFORE'
+
+      ? `Hai, ${staffName}!`
+
+      : `${staffName}!`;
+
+
+  // KEMAS KINI HANYA JIKA TEKS BERUBAH
+
+  if (welcomeNameElement.textContent !== welcomeTitle) {
+
+    welcomeNameElement.textContent = welcomeTitle;
+
+  }
+
+}
+
+// TAMAT KAWALAN TAJUK NAMA STAFF
+
+}
+
+
+// ==================================================
+// TAMAT UCAPAN DINAMIK STAFF
+// ==================================================
 
   // ==================================================
   // PENYELARASAN CLOCK OUT ANDROID APK DAN HTML
@@ -8209,6 +8415,12 @@ async function manualClockOut() {
   const confirmed = confirm(
 
     'PENGESAHAN CLOCK OUT MANUAL\n\n' +
+
+    '❤️ TERIMA KASIH ATAS KHIDMAT BAKTI ANDA!\n\n' +
+
+    'Segala usaha, dedikasi dan pengorbanan ' +
+
+    'anda amat di hargai.\n\n' +
 
     'Nama: ' + currentUser.name + '\n' +
 
